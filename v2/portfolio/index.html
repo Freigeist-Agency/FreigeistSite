@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>portfolio · freigeist agency</title>
+  <link rel="icon" href="../../images/favicon.png">
+  <link rel="stylesheet" href="../v2.css">
+  <link rel="stylesheet" href="../fred.css">
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body data-page="work">
+  <!-- the loader, as on the home page but without the counter (2026-11-30): the blurred icon brightens, then
+       lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
+  <div class="loader" aria-hidden="true">
+    <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+  </div>
+  <!-- The portfolio page (2026-11-30, Figma 244:108): the home page's featured projects on black, the same
+       mechanics (the project in focus is the big card, the others thin strips above and below; each card
+       height of scroll moves them all one place), looping endlessly: no footer. Navbar and menu as on every
+       v2 page. -->
+  <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
+       page down to make room. While open, scrolling moves the page previews in an endless
+       loop. Preview images and page addresses are placeholders until the real ones arrive. -->
+  <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
+       "de" leads to the German version once it exists. -->
+  <a class="nav-de" lang="de" hreflang="de">de</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
+  <nav class="menu" id="site-menu" aria-label="menu" inert>
+    <p class="m-loc">remote<br>nbo<br>cgn</p>
+    <a class="m-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <p class="m-social"><a>instagram.</a><br><a>linkedin.</a><br><a>x.</a></p>
+    <div class="m-slider" aria-label="pages"></div>
+    <p class="m-name" aria-live="polite">home</p>
+    <p class="m-word" aria-hidden="true">menu.</p>
+    <button class="m-exit" type="button">exit.</button>
+  </nav>
+
+  <main class="stage">
+    <!-- the brand guidelines' line elements, as on every v2 page (shared-lines.js), behind the cards -->
+    <svg class="lines" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <!-- the projects; portfolio.js adds copies of them, so there are strips up to both edges of the screen -->
+    <div class="pf-work">
+      <a class="proj proj-1" style="--i: 0" href="juma-kaffee/" aria-label="juma kaffee project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/Scene-1_poster.0000000.jpg"><source src="../../videos/Scene-1_webm.webm" type="video/webm"><source src="../../videos/Scene-1_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 0">juma kaffee.</p>
+      <p class="proj-tags" style="--i: 0">retail &amp;<br>ecommerce.</p>
+
+      <a class="proj proj-2" style="--i: 1" aria-label="motus intimi project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_poster.0000000.jpg"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_webm.webm" type="video/webm"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 1">motus intimi.</p>
+      <p class="proj-tags" style="--i: 1">events &amp;<br>music.</p>
+
+      <a class="proj proj-3" style="--i: 2" aria-label="stahlbox x holypriest project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_poster.0000000.jpg"><source src="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_webm.webm" type="video/webm"><source src="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 2">stahlbox x holypriest.</p>
+      <p class="proj-tags" style="--i: 2">events &amp;<br>music.</p>
+
+      <a class="proj proj-4" style="--i: 3" aria-label="blaustrand project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/Scene-7_poster.0000000.jpg"><source src="../../videos/Scene-7_webm.webm" type="video/webm"><source src="../../videos/Scene-7_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 3">blaustrand.</p>
+      <p class="proj-tags" style="--i: 3">events &amp;<br>music.</p>
+
+      <a class="proj proj-5" style="--i: 4" aria-label="joline meens project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_poster.0000000.jpg"><source src="../../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_webm.webm" type="video/webm"><source src="../../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 4">joline meens.</p>
+      <p class="proj-tags" style="--i: 4">finance &amp;<br>insurance.</p>
+
+      <a class="proj proj-6" style="--i: 5" aria-label="vitali koch project"><video class="proj-video" muted loop playsinline preload="none" poster="../../videos/Sequenz-01_1_poster.0000000.jpg"><source src="../../videos/Sequenz-01_1_webm.webm" type="video/webm"><source src="../../videos/Sequenz-01_1_mp4.mp4" type="video/mp4"></video></a>
+      <p class="proj-name" style="--i: 5">vitali koch.</p>
+      <p class="proj-tags" style="--i: 5">finance &amp;<br>insurance.</p>
+    </div>
+
+    <!-- the navbar's left element (Figma 63:394), already in its nav shape on this page -->
+    <svg class="logo-block" viewBox="0 0 491 50" preserveAspectRatio="none" role="img" aria-label="freigeist"><a href="../"><path fill="#fff" d="M491 50H62.6738L60.5615 28.0742L60.5254 27.6943L60.249 27.4365L50.6318 18.4453L50.1553 18L49.4854 18.1631L27.4043 23.5283L26.8457 23.6641L26.5068 24.2354L11.2227 50H0V0H491V50ZM58.6934 28.5869C58.7739 30.6143 59.1595 40.3198 59.5439 50H17.9385L28.7334 26.0488C29.9322 25.743 48.3271 21.0498 49.4717 20.7578C50.3781 21.5273 58.1634 28.137 58.6934 28.5869ZM48.1455 43.7949L55.5469 40.8955V35.376L48.1455 43.7949ZM32.8896 38.6484L44.6562 43.418L34.8105 31.9072L32.8896 38.6484Z"/></a></svg>
+  </main>
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script src="../../js/vendor/gsap/3.15.0/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="../shared-lines.js"></script>
+  <script src="../shared-logo.js"></script>
+  <script src="portfolio.js"></script>
+  <script src="../menu.js"></script>
+  <script src="../loader.js"></script>
+  <script src="../fred.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@
    - Each preview is a short silent clip of its section of this page (2026-11-23, recorded from
      the page itself: videos/menu-<name>.mp4). They load only when the menu first opens and play
      only while it is open and the card is on screen; with reduced motion they stay still.
+   2026-11-30: the previews became the pages' names (Figma 1:3 as updated; see layout() below).
    Measured on open and on resize only; the animation loop runs only while the row moves. */
 (function () {
   'use strict';
@@ -23,99 +24,88 @@
   const nameEl = menu.querySelector('.m-name');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // the page's sections: name, the frame of this page it jumps to, its preview clip
+  // the site's parts: name, the home page frame it jumps to (or, for a page of its own, null), its
+  // preview clip, and its own page if it has one (2026-11-27: services has its own page). Addresses
+  // are worked out from this script's own place (/v2/menu.js), so the menu works on every v2 page.
+  // 2026-11-30: only the pages themselves (the home page's parts are no longer listed)
   const PAGES = [
-    ['home', '12', 'home'], ['work', 'featured', 'work'], ['scope', 'scope', 'scope'],
-    ['about', 'statement', 'about'], ['services', 'examine', 'services'],
-    ['locations', 'locations', 'locations'], ['contact', 'final', 'contact'],
+    ['home', null, 'home', './'], ['work', null, 'work', 'portfolio/'],
+    ['about', null, 'about', 'about/'], ['services', null, 'services', 'services/'],
   ];
-  const clip = (name) => '../videos/menu-' + name;
+  const BASE = new URL('./', document.currentScript ? document.currentScript.src : location.href);   // /v2/
+  const clip = (name) => new URL('../videos/menu-' + name, BASE).href;
+  const thisPage = document.body.dataset.page || 'home';
 
-  // Figma sizes, in frame units (x --u)
-  const SMALL_W = 175, SMALL_H = 103, BIG_W = 360, BIG_H = 211, PITCH = 185, PUSH = 92.5;
-  const SMALL_CY = 186 + SMALL_H / 2, BIG_CY = 125 + BIG_H / 2;
-
-  // su: the cards are sized from the panel's width, so every screen shows Figma's row (three small
-  // cards each side of the big one, 20 from the edges at 1512); their height in the panel stays on u
-  let u = 1, su = 1, W = 0, H = 461, cards = [];
-  let offset = 0, target = 0, raf = 0, idle = 0;
+  // 2026-11-30, the new menu (Figma 1:3 as updated): no previews; the pages' names in a row over the blurred
+  // Sunbeam wordmark. The one in the middle is big (128), the others 48, their baselines on one line (340 of the
+  // 461 panel); the first neighbours' middles 375 from the middle, the next 643 (Figma: 379.5 / 370.5 and
+  // 652.5 / 633.5). Names flip colour over the wordmark. In frame units x --u; heights as shares of the panel.
+  const BIG = 128, SMALL = 48, NEAR = 375, FAR = 643, BASE_Y = 340;
+  let u = 1, W = 0, H = 461, cards = [];
+  const startAt = Math.max(0, PAGES.findIndex((p) => p[0] === thisPage));
+  let offset = startAt, target = startAt, raf = 0, idle = 0;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:calc(1000 * var(--u));height:0';
   document.body.appendChild(probe);
+  // the blurred wordmark and the two black fades over it (decoration, Figma 253:157 / 253:174 / 253:177), under the names
+  if (!menu.querySelector('.m-mark')) {
+    const mark = document.createElement('img');
+    mark.className = 'm-mark'; mark.alt = ''; mark.setAttribute('aria-hidden', 'true');
+    mark.src = new URL('img/menu-wordmark.svg', BASE).href;
+    const f1 = document.createElement('div'), f2 = document.createElement('div');
+    f1.className = 'm-fade m-fade-top'; f2.className = 'm-fade m-fade-bottom';
+    [f1, f2].forEach((f) => f.setAttribute('aria-hidden', 'true'));
+    menu.insertBefore(f2, menu.firstChild); menu.insertBefore(f1, menu.firstChild); menu.insertBefore(mark, menu.firstChild);
+  }
+  const SPAN = 2.6;                                       // slots from the middle that can still show
 
-  // enough cards to cover the screen plus one spare on each side, a whole number of page lists
+  // enough names for the row plus spares on each side, a whole number of page lists
   function layout() {
     u = probe.offsetWidth / 1000;
     W = menu.clientWidth;
     H = menu.clientHeight;
-    su = W / 1512;
-    const need = Math.ceil(W / (PITCH * su)) + 4;
-    const n = Math.ceil(need / PAGES.length) * PAGES.length;
+    const n = Math.max(2, Math.ceil((2 * SPAN + 3) / PAGES.length)) * PAGES.length;
     if (n !== cards.length) {
       slider.textContent = '';
       cards = [];
       for (let i = 0; i < n; i++) {
         const c = document.createElement('button');
         c.type = 'button';
-        c.className = 'm-card';
-        const page = PAGES[i % PAGES.length][0];
-        c.setAttribute('aria-label', page);
-        const v = document.createElement('video');
-        v.className = 'm-vid';
-        v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
-        v.setAttribute('aria-hidden', 'true');
-        v.dataset.src = clip(PAGES[i % PAGES.length][2]) + '.mp4';
-        v.poster = clip(PAGES[i % PAGES.length][2]) + '_poster.jpg';
-        c.appendChild(v);
+        c.className = 'm-item';
+        c.textContent = PAGES[i % PAGES.length][0] + '.';
         c.addEventListener('click', () => clickCard(i));
         slider.appendChild(c);
         cards.push(c);
       }
     }
-    // phones and tablets (2026-11-22): the page name sits just under the big card in the middle
-    // instead of on the bottom row (desktop keeps the CSS spot, on the "menu." / "exit." line)
-    if (matchMedia('(max-width: 1023px)').matches) {
-      const bigBottom = (BIG_CY / 461) * H + (BIG_H * su) / 2;
-      nameEl.style.top = (bigBottom + 6).toFixed(1) + 'px';
-    } else {
-      nameEl.style.top = '';
-    }
     render();
   }
 
-  // a card's place in slots from the middle, wrapped so the row has no ends
+  // a name's place in slots from the middle, wrapped so the row has no ends
   const slotOf = (i) => {
     const n = cards.length;
     return ((((i - offset) % n) + n + n / 2) % n) - n / 2;
   };
   function render() {
-    const cx = W / 2;
+    const cx = W / 2, by = (BASE_Y / 461) * H;
     cards.forEach((c, i) => {
       const p = slotOf(i), a = Math.abs(p);
+      if (a > SPAN) { if (c.__vis !== 0) { c.style.visibility = 'hidden'; c.__vis = 0; } return; }
+      if (c.__vis !== 1) { c.style.visibility = ''; c.__vis = 1; }
       const f = Math.max(0, 1 - a);                     // 1 in the middle, 0 one slot away
-      const x = cx + (p * PITCH + Math.sign(p) * Math.min(a, 1) * PUSH) * su;
-      const w = SMALL_W + (BIG_W - SMALL_W) * f, h = SMALL_H + (BIG_H - SMALL_H) * f;
-      // the same share of the panel's height as in Figma (461 high), so a taller panel keeps them centred
-      const y = ((SMALL_CY + (BIG_CY - SMALL_CY) * f) / 461) * H;
-      c.style.transform = `translate(${x - (BIG_W * u) / 2}px, ${y - (BIG_H * u) / 2}px) scale(${(w * su) / (BIG_W * u)}, ${(h * su) / (BIG_H * u)})`;
+      const off = a <= 1 ? NEAR * a : NEAR + (FAR - NEAR) * (a - 1);
+      const x = cx + Math.sign(p) * off * u;
+      const s = (SMALL + (BIG - SMALL) * f) / BIG;
+      // each name is set at the big size with line-height 1 (its baseline 0.8465 em under its top) and scaled
+      // round its own baseline in the middle
+      c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (by - 0.8465 * BIG * u).toFixed(1) + 'px) translateX(-50%) scale(' + s.toFixed(4) + ')';
       c.tabIndex = a < 0.5 ? 0 : -1;
+      c.setAttribute('aria-current', a < 0.5 && PAGES[i % PAGES.length][0] === thisPage ? 'page' : 'false');
     });
     const mid = ((Math.round(offset) % PAGES.length) + PAGES.length) % PAGES.length;
-    if (nameEl.textContent !== PAGES[mid][0]) nameEl.textContent = PAGES[mid][0];
+    if (nameEl && nameEl.textContent !== PAGES[mid][0]) nameEl.textContent = PAGES[mid][0];   // (read out; not drawn)
   }
-
-  // the clips: the cards on screen play while the menu is open, the rest wait
-  function playVisible() {
-    const isOpen = html.classList.contains('menu-open');
-    const reach = W / 2 / (PITCH * su) + 1;              // slots from the middle that can show
-    cards.forEach((c, i) => {
-      const v = c.firstChild;
-      if (isOpen && !reduced && Math.abs(slotOf(i)) <= reach) {
-        if (!v.src) v.src = v.dataset.src;
-        if (v.paused) v.play().catch(() => {});
-      } else if (!v.paused) v.pause();
-    });
-  }
+  const playVisible = () => {};                           // (no clips any more)
 
   // the loop: eases the row towards its target, stops itself when it gets there
   function tick() {
@@ -133,7 +123,15 @@
   function clickCard(i) {
     const p = slotOf(i);
     if (Math.abs(p) >= 0.5) { target = Math.round(offset + p); clearTimeout(idle); go(); return; }
-    const frame = window.V2 && window.V2.frames && window.V2.frames[PAGES[i % PAGES.length][1]];
+    const [, frameName, , page] = PAGES[i % PAGES.length];
+    // a part with its own page, or a home page part seen from another page: go there
+    if (page || thisPage !== 'home') {
+      const to = page ? new URL(page, BASE) : new URL('./#' + frameName, BASE);
+      if (to.pathname === location.pathname && !to.hash) { close(); return; }
+      location.href = to.href;
+      return;
+    }
+    const frame = window.V2 && window.V2.frames && window.V2.frames[frameName];
     close();
     if (frame !== undefined) {
       const lenis = window.WFM && window.WFM.lenis;
@@ -146,7 +144,7 @@
     e.preventDefault();
     const px = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     const scale = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1;   // lines / pages -> px
-    moveBy((px * scale) / (PITCH * su));
+    moveBy((px * scale) / (NEAR * u));
   };
   let touch = null;
   const onTouchStart = (e) => { const t = e.touches[0]; touch = { x: t.clientX, y: t.clientY }; };
@@ -156,7 +154,7 @@
     const t = e.touches[0];
     const dx = touch.x - t.clientX, dy = touch.y - t.clientY;
     touch = { x: t.clientX, y: t.clientY };
-    moveBy((Math.abs(dx) > Math.abs(dy) ? dx : dy) / (PITCH * su));
+    moveBy((Math.abs(dx) > Math.abs(dy) ? dx : dy) / (NEAR * u));
   };
   const onTouchEnd = () => { touch = null; };
   const onKey = (e) => {

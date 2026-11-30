@@ -1,0 +1,23 @@
+/* The portfolio page (2026-11-30, Figma 244:108). The cards, strips and labels are the home page's featured
+   projects (v2.css .proj / .proj-name / .proj-tags); this file has only what differs here: the black page,
+   Figma 244:108's spots, white labels that flip colour, no footer. */
+
+/* (2026-11-30: the logo block starts as the home page's hero block and turns into the navbar on scroll: ../shared-logo.js) */
+/* the page is black (Figma 244:108) */
+html:has(body[data-page="work"]) { background: var(--void); }
+body[data-page="work"] .stage { background: var(--void); }
+
+.pf-work { position: absolute; inset: 0; }
+/* Figma 244:108: the card 1105 x 642 at 206 / 173 (5 lower than on the home page); the name and tags 10 px
+   either side of it, white, flipping colour */
+@media (min-width: 768px) {
+  .pf-work .proj { --y: 173; }
+  .pf-work .proj-name { --y: 476; }
+  .pf-work .proj-tags { --y: 473; }
+}
+.pf-work .proj-name, .pf-work .proj-tags { color: #fff; mix-blend-mode: difference; }
+/* the cards portfolio.js copies for the loop are decoration */
+.proj[data-copy] { pointer-events: none; }
+
+/* without the script: the projects one under the other (v2.css's static layout) on the black */
+html:not(.motion) .pf-work { position: static; }
