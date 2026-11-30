@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>about · freigeist agency</title>
+  <link rel="icon" href="../../images/favicon.png">
+  <link rel="stylesheet" href="../v2.css">
+  <link rel="stylesheet" href="../fred.css">
+  <link rel="stylesheet" href="about.css">
+</head>
+<body data-page="about">
+  <!-- the loader, as on the home page but without the counter (2026-11-30): the blurred icon brightens, then
+       lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
+  <div class="loader" aria-hidden="true">
+    <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+  </div>
+  <!-- The about page (2026-11-29), built from the mzuka Figma frames one at a time (frame 1: 236:15).
+       The navbar, menu, footer and line elements are the home page's own (v2.css, menu.js,
+       shared-lines.js; the markup copied from /v2/services/index.html), so they stay identical. -->
+  <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
+       page down to make room. While open, scrolling moves the page previews in an endless
+       loop. Preview images and page addresses are placeholders until the real ones arrive. -->
+  <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
+       "de" leads to the German version once it exists. -->
+  <a class="nav-de" lang="de" hreflang="de">de</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
+  <nav class="menu" id="site-menu" aria-label="menu" inert>
+    <p class="m-loc">remote<br>nbo<br>cgn</p>
+    <a class="m-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <p class="m-social"><a>instagram.</a><br><a>linkedin.</a><br><a>x.</a></p>
+    <div class="m-slider" aria-label="pages"></div>
+    <p class="m-name" aria-live="polite">home</p>
+    <p class="m-word" aria-hidden="true">menu.</p>
+    <button class="m-exit" type="button">exit.</button>
+  </nav>
+
+  <main class="stage">
+    <!-- the page's black (frame 1 is on black); first in the stage, under the lines -->
+    <div class="ab-black" aria-hidden="true"></div>
+    <!-- the brand guidelines' line elements, as on the home page (shared-lines.js); white on the black -->
+    <svg class="lines" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <!-- a second set of the same line elements for the partners section (2026-11-30): the first set ends with the
+         team photo, this one starts as the partners section comes up (about.js) -->
+    <svg class="lines lines-2" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+    <!-- frame 1 (Figma 236:15, 1512 x 1377): "hi, nice to e-meet you!" over FRED (the yellow Freigeist
+         icon), the words flipping colour (difference: blue where they cross him); FRED's caption with its
+         arrow, and the paragraph under it. It scrolls up like a normal page (about.js). -->
+    <section class="ab-hero" aria-label="about">
+      <!-- FRED, his caption and the arrow: one set that always keeps Figma's constellation (about.css) -->
+      <div class="ab-fred-set">
+        <img class="ab-fred" src="../img/about-fred.svg" width="731" height="731" alt="">
+        <p class="ab-fred-cap">i’m <span class="ab-caps">FRED</span>, your personal<br>guide for this segment.</p>
+        <div class="ab-arrow" aria-hidden="true"><div class="ab-arrow-rot"><img src="../img/about-arrow.svg" width="89.6205" height="49.6255" alt=""></div></div>
+      </div>
+      <h1 class="ab-hi" aria-label="hi, nice to e-meet you!"><span class="ab-w ab-w1" aria-hidden="true"><span class="ws-mask"><span class="ws-in">hi,</span></span></span><span class="ab-w ab-w2" aria-hidden="true"><span class="ws-mask"><span class="ws-in">nice to</span></span></span><span class="ab-w ab-w3" aria-hidden="true"><span class="ws-mask"><span class="ws-in">e-meet</span></span></span><span class="ab-w ab-w4" aria-hidden="true"><span class="ws-mask"><span class="ws-in">you!</span></span></span></h1>
+      <p class="ab-copy">we as a collective have declared war on boring business, so if you’ve decided the that is not what you want your brand to be, then what can i say, you’re in the right place.</p>
+    </section>
+
+    <!-- frame 2 (Figma 236:31, 1512 x 1243, right under frame 1): the story paragraph (96 px, centred, flipping
+         colour) over a circular gallery (Figma's grey placeholder band): image cards on a ring seen from inside,
+         as the MTM site's social media slider (mtm-coiffure js/radial-slider.js), turned by the scroll instead
+         of buttons. The lines of the text rise in one by one as you scroll; with the last two the first image
+         slides in from the left, and the ring keeps turning as you scroll on (about.js).
+         TODO(content): one image per card: put an <img> into each data-image-slot (it fills the card). -->
+    <section class="ab-story" aria-label="how it started">
+      <div class="ab-ring" aria-hidden="true">
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 1</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 2</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 3</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 4</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 5</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 6</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 7</span></div></div>
+          <div class="ab-card"><div class="ab-card-media" data-image-slot><span class="ab-card-ph">image 8</span></div></div>
+      </div>
+      <p class="ab-story-text">turns out all this started with a few whatsapp messages to some old contacts and an idea: the agency that east africa was still missing to help its businesses compete on the global stage.</p>
+    </section>
+
+    <!-- frame 3 (Figma 236:35, 1512 x 1294; clicked: 239:61): the team from below, darkened to the edges
+         (Figma's radial vignette), a yellow dot on each person. Clicking a dot (a tap on phones) shows who
+         they are in the middle, in place of "up here!!", with an arrow from the dot to it (Figma's arrow,
+         fitted to each dot); clicking it again (or Escape) closes it. FRED peeks in at the top right. As
+         the frame scrolls in, the photo zooms from 95% to 102% (about.js).
+         TODO(content): the names and lines of the five people other than mwaniki (data-person p2 - p6). -->
+    <section class="ab-team" aria-label="the team">
+      <div class="ab-team-clip ab-team-clip-photo" aria-hidden="true"><div class="ab-team-zoom ab-team-photo"><div class="ab-team-rot"><img src="../img/about-team.jpg" width="1200" height="1799" alt="" loading="lazy"></div></div></div>
+      <div class="ab-team-clip ab-team-clip-vig" aria-hidden="true"><div class="ab-team-zoom ab-team-vignette"></div></div>
+      <!-- the page's line elements again, over the photo and its vignette (2026-11-29; above the vignette since 2026-11-30): the same lines
+           (shared-lines.js, #v2-lines), shown only where the photo's box is on the screen (about.js) -->
+      <svg class="ab-team-lines" aria-hidden="true" preserveAspectRatio="none"><use href="#v2-lines"/></svg>
+      <div class="ab-team-zoom ab-team-dots">
+        <svg class="ab-team-line" aria-hidden="true"><path d="M0.923406 465.441L1.84681 465.825C63.4329 317.661 106.779 214.32 140.862 143.419C174.97 72.4665 199.717 34.199 224.037 15.9702C236.152 6.88935 248.16 2.78649 261.202 2.10375C274.278 1.41924 288.441 4.16966 304.867 8.88526C337.638 18.2933 379.411 35.5463 438.658 48.1573L438.866 47.1792L439.074 46.2011C379.88 33.6014 338.481 16.4545 305.419 6.96291C288.928 2.2287 274.509 -0.595594 261.097 0.106487C247.652 0.810343 235.264 5.05537 222.837 14.3699C198.073 32.9319 173.146 71.6453 139.059 142.553C104.947 213.513 61.5782 316.912 0 465.057L0.923406 465.441ZM439.41 48.018C439.874 47.7174 440.006 47.0981 439.705 46.6348L434.805 39.0854C434.505 38.6221 433.885 38.4903 433.422 38.791C432.959 39.0916 432.827 39.7109 433.128 40.1742L437.483 46.8848L430.772 51.24C430.309 51.5407 430.177 52.1599 430.478 52.6232C430.778 53.0865 431.398 53.2183 431.861 52.9176L439.41 48.018Z"/></svg>
+        <button class="ab-dot" type="button" style="--dx: 94; --dy: 669" data-person="mwaniki" aria-expanded="false" aria-controls="ab-p-mwaniki" aria-label="mwaniki: who they are"></button>
+        <button class="ab-dot" type="button" style="--dx: 442; --dy: 200" data-person="p2" aria-expanded="false" aria-controls="ab-p-p2" aria-label="name: who they are"></button>
+        <button class="ab-dot" type="button" style="--dx: 946; --dy: 122" data-person="p3" aria-expanded="false" aria-controls="ab-p-p3" aria-label="name: who they are"></button>
+        <button class="ab-dot" type="button" style="--dx: 1390; --dy: 576" data-person="p4" aria-expanded="false" aria-controls="ab-p-p4" aria-label="name: who they are"></button>
+        <button class="ab-dot" type="button" style="--dx: 1281; --dy: 1159" data-person="p5" aria-expanded="false" aria-controls="ab-p-p5" aria-label="name: who they are"></button>
+        <button class="ab-dot" type="button" style="--dx: 442; --dy: 1204" data-person="p6" aria-expanded="false" aria-controls="ab-p-p6" aria-label="name: who they are"></button>
+      </div>
+      <p class="ab-team-hint">up here!!</p>
+      <div class="ab-team-info" aria-live="polite">
+        <div class="ab-person" id="ab-p-mwaniki" data-person="mwaniki" hidden><p><span class="ab-pname">mwaniki</span>.</p><p>(the guy who makes the buttons work)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>blablabla eddies suuper cool what a fucking guy</p></div>
+        <div class="ab-person" id="ab-p-p2" data-person="p2" hidden><p><span class="ab-pname">name</span>.</p><p>(what they do)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>a line about them.</p></div>
+        <div class="ab-person" id="ab-p-p3" data-person="p3" hidden><p><span class="ab-pname">name</span>.</p><p>(what they do)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>a line about them.</p></div>
+        <div class="ab-person" id="ab-p-p4" data-person="p4" hidden><p><span class="ab-pname">name</span>.</p><p>(what they do)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>a line about them.</p></div>
+        <div class="ab-person" id="ab-p-p5" data-person="p5" hidden><p><span class="ab-pname">name</span>.</p><p>(what they do)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>a line about them.</p></div>
+        <div class="ab-person" id="ab-p-p6" data-person="p6" hidden><p><span class="ab-pname">name</span>.</p><p>(what they do)</p><p class="ab-pgap" aria-hidden="true">&nbsp;</p><p>a line about them.</p></div>
+      </div>
+      <div class="ab-team-set">
+        <div class="ab-team-ghost" aria-hidden="true"><img src="../img/about-ghost-peek.svg" width="286.588" height="286.588" alt=""></div>
+        <p class="ab-team-cap">click the other ghost’s<br>dot to see what they do.</p>
+        <div class="ab-team-arr" aria-hidden="true"><div class="ab-arrow-rot"><img src="../img/about-arrow.svg" width="89.6205" height="49.6255" alt=""></div></div>
+      </div>
+    </section>
+
+    <!-- frame 4 (Figma 239:83, 1512 x 1773), right under frame 3, on the light page: a row of partner logo
+         placeholders across the top (cut by the screen's right edge; it runs right to left endlessly, as the
+         home page's logo row), the partners paragraph, FRED peeking in at the right with his caption and
+         arrow (one set, Figma's constellation), the project image and the discovery call link. -->
+    <section class="ab-partners" aria-label="our partners">
+      <!-- the industries we work in (2026-11-30: the live site's yellow strip, here white on black, edge to edge; the
+           first copy is read out, the second only keeps the strip endless) -->
+      <div class="ab-logos" aria-label="industries we work in"><div class="ab-logos-track"><div class="ab-logos-copy"><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span></div><div class="ab-logos-copy" aria-hidden="true"><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span></div></div></div>
+      <p class="ab-pt-text">all of our partners have experience working with international brands which means we have a profound understanding of quality, innovation and reliability across different markets and cultures.</p>
+      <div class="ab-pt-set">
+        <div class="ab-pt-ghost" aria-hidden="true"><img src="../img/about-ghost-peek.svg" width="286.588" height="286.588" alt=""></div>
+        <p class="ab-pt-cap">in simple terms we want to make<br>you and your <span class="ab-caps">WALLET</span> feel<br>good about buying our ideas.<br>(the guys on my left already do)</p>
+        <div class="ab-pt-arr" aria-hidden="true"><div class="ab-pt-arr-rot"><img src="../img/about-arrow-black.svg" width="89.6205" height="49.6255" alt=""></div></div>
+      </div>
+      <!-- the project images (2026-11-30): a sequence that steps on as you scroll once the first is fully in view
+           (the page holds still meanwhile; about.js). The first is the one Figma shows. -->
+      <div class="ab-pt-img ab-pt-seq" role="img" aria-label="a series of our projects: event passes, coffee packaging, print, posters, social media and websites">
+        <img class="is-on" src="../img/about-tickets.jpg" alt="" decoding="async">
+        <img src="../img/about-seq-01.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-02.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-03.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-04.webp" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-05.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-06.webp" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-07.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-08.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-09.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-10.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-11.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-12.jpg" alt="" loading="lazy" decoding="async">
+        <img src="../img/about-seq-13.jpg" alt="" loading="lazy" decoding="async">
+      </div>
+      <a class="ab-pt-call" href="mailto:sema@freigeist.agency">it’s time to book your discovery call</a>
+    </section>
+
+    <!-- Figma frame 49:163: the hero's rock video again, filling the screen. After the
+         locations so it rises over the globe. Loads only when it is about to show. -->
+    <!-- Figma 49:208 (footer): the platinum page the video shrinks onto; rises with the video -->
+    <div class="end-bg" aria-hidden="true"></div>
+    <!-- the footer video: the home page's own (the hero's rock video), rising over the page's end -->
+    <video class="end-video" muted loop playsinline preload="none"
+           poster="../../videos/mzuka-hero-poster.jpg" aria-hidden="true">
+      <source src="../../videos/mzuka-hero.webm" type="video/webm">
+      <source src="../../videos/mzuka-hero.mp4" type="video/mp4">
+    </video>
+
+    <!-- Figma 49:294: the name across the shrunken video. After the video so its colour flip
+         turns it light over the picture and black on the platinum page. -->
+    <p class="foot-word">freigeistagency™</p>
+    <!-- Figma 49:282, the final footer: the email above, three link columns below.
+         Link addresses (other than the email) added later. -->
+    <a class="foot-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <nav class="foot-col foot-col-1" aria-label="site"><a href="../services/">services.</a><a href="../portfolio/">portfolio.</a><a href="./" aria-current="page">about.</a></nav>
+    <nav class="foot-col foot-col-2" aria-label="legal"><a>terms &amp; conditions.</a><a>privacy policy.</a><a>imprint.</a></nav>
+    <nav class="foot-col foot-col-3" aria-label="social"><a>instagram.</a><a>linkedin.</a><a>x.</a></nav>
+
+    <!-- the navbar's left element (Figma 63:394), already in its nav shape on this page -->
+    <svg class="logo-block" viewBox="0 0 491 50" preserveAspectRatio="none" role="img" aria-label="freigeist"><a href="../"><path fill="#fff" d="M491 50H62.6738L60.5615 28.0742L60.5254 27.6943L60.249 27.4365L50.6318 18.4453L50.1553 18L49.4854 18.1631L27.4043 23.5283L26.8457 23.6641L26.5068 24.2354L11.2227 50H0V0H491V50ZM58.6934 28.5869C58.7739 30.6143 59.1595 40.3198 59.5439 50H17.9385L28.7334 26.0488C29.9322 25.743 48.3271 21.0498 49.4717 20.7578C50.3781 21.5273 58.1634 28.137 58.6934 28.5869ZM48.1455 43.7949L55.5469 40.8955V35.376L48.1455 43.7949ZM32.8896 38.6484L44.6562 43.418L34.8105 31.9072L32.8896 38.6484Z"/></a></svg>
+  </main>
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script src="../../js/vendor/gsap/3.15.0/gsap.min.js"></script>
+  <script src="../../js/vendor/gsap/3.15.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="../shared-lines.js"></script>
+  <script src="../shared-reveal.js"></script>
+  <script src="../shared-logo.js"></script>
+  <script src="about.js"></script>
+  <script src="../menu.js"></script>
+  <script src="../loader.js"></script>
+  <script src="../fred.js"></script>
+</body>
+</html>

@@ -33,10 +33,11 @@
   const locExtras = ['.loc-bg', '.loc-mode'].filter((s) => document.querySelector(s));
 
   // Read u and the screen height from the CSS itself, so JS and CSS can never disagree.
-  // Measured once per build, never inside an animation frame. 100svh (not innerHeight) so the
-  // phone URL bar sliding in and out does not count as a size change.
+  // Measured once per build, never inside an animation frame. The height is --vh (v2.css): the small
+  // viewport on computers, the dynamic one on phones and tablets (2026-11-30), so the page is rebuilt for the
+  // address bar sliding in and out there and full-screen pieces always reach the bottom of the screen.
   const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;width:calc(1000 * var(--u));height:100svh';
+  probe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;width:calc(1000 * var(--u));height:var(--vh)';
   document.body.appendChild(probe);
   const measure = () => {
     const u = probe.offsetWidth / 1000, vh = probe.offsetHeight;
@@ -73,9 +74,8 @@
   }
   const track = document.querySelector('.featured-track');
   const firstCopy = track.querySelector('.featured-copy');
-  let tl, marquee, logoRun, logoPlay, ctaPlay, endPlay, stPlay, osPlay, wsPlay, wsLive, wsBgPlays = [], stepPlays = [], projPlays = [];
+  let tl, stLineTriggers = [], marquee, logoRun, logoPlay, skillTriggers = [], wsLive, ctaPlay, endPlay, stPlay, osPlay, wsPlay, projPlays = [];
   const stVid = document.querySelector('.st-vid');
-  const stepVideos = [...document.querySelectorAll('.step-video')];
   const ctaVideo = document.querySelector('.cta-video video');
   const endVideo = document.querySelector('.end-video');
 
@@ -129,89 +129,8 @@
     logoSvg.style.transform = t ? `translateX(${-logoLeft * t}px)` : '';   // from its hero spot to the screen's edge
   }
 
-  // ---- The brand guidelines' line elements (2026-11-20) ----
-  // Thin lines in the background of the white sections (under every video, box and word; first
-  // in the stage), as in the brand guidelines: long diagonals that bounce
-  // off the screen's sides and big arcs. They are laid out along the whole scroll (y = scroll
-  // position), so a line simply runs on from one section into the next and is never cut at a
-  // section's edge; the layer shows the slice of that long strip at the current scroll (its
-  // viewBox moves with the scroll). Each line draws itself in just ahead of the bottom of the
-  // screen as you scroll down, and undraws scrolling back up. They start once the hero video has
-  // shrunk away, step aside while the statement video fills the screen, and end under the
-  // closing video. Built once per build; per frame only attributes change, nothing is measured.
-  const linesSvg = document.querySelector('.lines');
-  const SVGNS = 'http://www.w3.org/2000/svg';
-  // Each line moves at its own speed (2026-11-22, "more dynamic"): a line with speed s sits in a
-  // strip that slides s pixels per pixel scrolled, so some drift slower than the page and some
-  // run faster, and they slide past one another. Each line's drawing is timed to its own speed,
-  // so its tip still sits 85% down the screen, every line starts drawing as the hero video starts
-  // to shrink (startScroll), and every line's far end stays under the rising footer.
-  function buildLines({ W, vh, u, small, total, startScroll, endScroll, hideFrom, hideTo }) {
-    if (!linesSvg) return;
-    linesSvg.textContent = '';
-    linesSvg.setAttribute('viewBox', `0 0 ${W} ${vh}`);
-    gsap.set(linesSvg, { opacity: 1 });
-    const lead = 0.85 * vh;                      // the drawn tip sits 85% down the screen
-    const groups = [];                           // [group, speed]
-    // d is in the line's own strip (y = s x scroll + screen y); start / end are scroll positions
-    const add = (d, len, start, end, s) => {
-      const g = document.createElementNS(SVGNS, 'g');
-      const p = document.createElementNS(SVGNS, 'path');
-      p.setAttribute('d', d);
-      p.style.strokeDasharray = `${len} ${len + 4}`;
-      p.style.strokeDashoffset = String(len + 2);                    // nothing drawn yet (no cap dot)
-      g.appendChild(p);
-      linesSvg.appendChild(g);
-      groups.push([g, s]);
-      // nothing may run past the end of the scroll: the timeline would grow longer than the
-      // scroll and every animation would drift ahead of it. A line still drawing at the end
-      // (under the footer by then) stops where it has got to.
-      const stop = Math.min(end, total);
-      if (stop <= start) return;                 // starts after the end: never seen
-      const offsetAtStop = (len + 2) * (1 - (stop - start) / (end - start));
-      tl.fromTo(p, { strokeDashoffset: len + 2 }, { strokeDashoffset: offsetAtStop, duration: stop - start, immediateRender: false }, start);
-    };
-    // diagonals at a fixed slant, bouncing from side to side down to the end. No line starts or
-    // turns on the page (2026-11-22): each starts just beyond a side of the screen and bounces
-    // just beyond the sides, so only lines passing through are ever seen.
-    const OUT = 30;                              // px beyond the screen's sides
-    const bounce = (goingRight, rise, s) => {    // rise: strip length it takes to cross the screen once
-      const span = W + 2 * OUT, m = span / rise; // sideways per unit down
-      const from = s * startScroll + lead, to = s * endScroll + 1.5 * vh;
-      let x = goingRight ? -OUT : W + OUT, y = from, dir = goingRight ? 1 : -1, d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
-      while (y < to) {                           // the last stretch also runs on to a side, so the
-        const toWall = dir > 0 ? W + OUT - x : x + OUT;               // line ends off the page too
-        const dy = toWall / m;
-        x += dir * dy * m; y += dy; d += `L${x.toFixed(1)} ${y.toFixed(1)}`;
-        dir = -dir;
-      }
-      const len = (y - from) * Math.sqrt(1 + m * m);                 // the slant never changes
-      add(d, len, startScroll, (y - lead) / s, s);
-    };
-    bounce(true, (small ? 1.7 : 1.5) * vh, 0.75);                    // drifts behind the page
-    bounce(false, (small ? 3.1 : 2.6) * vh, 1.3);                    // runs ahead of it
-    // arcs: big circles centred beyond a side of the screen, alternating sides, one every ~2.4
-    // screens of scroll, each at its own speed; only the half facing into the screen is drawn
-    const R = small ? 1.15 * W : 0.95 * Math.max(W, vh);
-    const ARC_SPEEDS = [0.6, 1.15, 0.85, 1.4, 1];
-    for (let S = startScroll, k = 0; S < endScroll; S += 2.4 * vh, k++) {   // S: scroll where it starts
-      const s = ARC_SPEEDS[k % ARC_SPEEDS.length];
-      const top = s * S + lead, cy = top + R;
-      const left = k % 2 === 0, cx = left ? -0.35 * W : 1.35 * W;
-      const d = `M${cx.toFixed(1)} ${top.toFixed(1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${left ? 1 : 0} ${cx.toFixed(1)} ${(cy + R).toFixed(1)}`;
-      add(d, Math.PI * R, S, (cy + R - lead) / s, s);
-    }
-    // the layer shows the slice at the current scroll; each line's strip is shifted so it slides
-    // at its own speed (screen y = strip y - s x scroll). Steps aside over the full-screen video.
-    const view = { y: 0 };
-    const place = () => {
-      linesSvg.setAttribute('viewBox', `0 ${view.y.toFixed(1)} ${W} ${vh}`);
-      groups.forEach(([g, s]) => g.setAttribute('transform', `translate(0 ${((1 - s) * view.y).toFixed(1)})`));
-    };
-    tl.fromTo(view, { y: 0 }, { y: total, duration: total, onUpdate: place }, 0)
-      .to(linesSvg, { opacity: 0, duration: 150 * u }, hideFrom)
-      .to(linesSvg, { opacity: 1, duration: 150 * u, immediateRender: false }, hideTo);
-  }
+  // ---- The brand guidelines' line elements: shared-lines.js (the same on every v2 page) ----
+  const buildLines = (o) => window.v2BuildLines && window.v2BuildLines(tl, o);
 
   // ---- Paragraph line reveal, ported from mtm-coiffure (js/word-reveal.js; 2026-11-20) ----
   // Same motion values: each line rises 0.6em and fades in with a back.out(1.7) pop, line by
@@ -222,7 +141,7 @@
   // in by the time the paragraph reaches its spot. A line never starts before the one above it.
   const LINE_FROM_Y = '0.6em', LINE_EASE = 'back.out(1.7)';
   const ENTER_MARGIN_VH = 0.03, LINE_SPAN_VH = 0.2, MIN_SPAN_VH = 0.03;
-  const REVEAL = ['.st-copy', '.ab-text', '.ex-copy', '.pc-2', '.pc-3', '.pc-4'];   // running text only
+  const REVEAL = ['.st-copy'];   // running text only (2026-11-30: .ab-text fills word by word instead, below)
   const paras = [];                                        // { el, words: [span] }
   function splitParagraphs() {
     REVEAL.forEach((sel) => {
@@ -312,13 +231,12 @@
   function build() {
     if (tl) { tl.scrollTrigger.kill(); tl.kill(); }
     readProjects();
-    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, '.portfolio', '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.ws-panel', '.ws-col', '.st-help', '.st-big', '.st-video', '.st-copy', '.stat', '.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap', '.cta-video', '.cta-sub', '.cta-click', '.ex-box', '.ex-word', '.ex-copy', '.ex-services', '.pw', '.pc', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', ...locExtras, '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
+    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, '.portfolio', '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.st-help', '.st-big', '.st-video', '.st-copy', '.st-services', '.stat', '.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap', '.cta-video', '.cta-sub', '.cta-click', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', ...locExtras, '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
     gsap.set('.end-video', { clearProps: 'width,height,left,top' });   // the footer shrink sets these
     gsap.set('.os-shade', { clearProps: 'opacity' });                  // our. scope. darkening
-    gsap.set('.os-video', { clearProps: 'width,height' });             // ... and its fill
-    gsap.set(['.os-our', '.os-scope', '.ws-panel', '.ws-col', '.os-video'], { clearProps: 'opacity,visibility' });
+    gsap.set('.os-video', { clearProps: 'width,height,transform' });             // ... and its fill
+    gsap.set(['.os-our', '.os-scope', '.os-video', '.os-skill', '.os-logos'], { clearProps: 'opacity,visibility' });
     gsap.set('.os-video', { clearProps: 'clip-path' });                // ... and its letter cut   // ... its words, panels, video
-    gsap.set('.ws-bg', { clearProps: 'width,height,transform' });       // the frames' own videos
     lastLogoT = -1;                                                  // the morph redraws at the new size
     // the block keeps Figma's 491 x 208 at the top (the loader's strip in Figma 203:6 is that tall;
     // the screen-shaped block of earlier on 2026-11-20 was dropped with it)
@@ -326,7 +244,6 @@
     logoW = logoSvg.clientWidth;
     logoLeft = logoSvg.getBoundingClientRect().left;                 // transform cleared just above
     setLogoStart(208);
-    gsap.set(['.ex-box', '.pb'], { clearProps: 'opacity' });           // back to the CSS start
     gsap.set('.st-video', { clearProps: 'width,height' });         // back to the CSS size to measure
 
     const { u, oy, vh } = measure();
@@ -421,12 +338,11 @@
     //    near the end; the zoom is even (the same factor per scroll px);
     // 3. "our." and "scope." rise in (as the workshops text did): the first frame of the sideways
     //    scroll. The zoom's end (how far until the "i" covers this screen) is measured here.
-    const os = ['.os-our', '.os-scope', '.os-video', '.os-logos'];
     const Wos = document.querySelector('.stage').clientWidth;
     const osVid = document.querySelector('.os-video');
     // pages built from an older copy of this page (the /globe page) have no our. scope. section:
     // it then takes no scroll at all, and the statement follows the projects as it used to
-    const hasOS = !!(osVid && document.querySelector('.os-letters') && document.querySelector('.ws-panel'));
+    const hasOS = !!(osVid && document.querySelector('.os-letters'));
     const osBottom = vh;                                             // everything is full screen
     const osZoom = hasOS ? osMaskLayout(Wos, vh, u, small) : { p: 0, draw() {} };
     const sOS = sOut + Math.max(0, oy + (P.y + P.h) * u - vh / 2);  // card bottom at mid-screen
@@ -435,28 +351,30 @@
     const dAB = hasOS ? 1400 * u : 0;
     // the end frame (Figma 152:537): the words play in once the zoom is done
     const sFill = sAB + dAB;
-    // the sideways frames: our. scope. (frame 0), then the workshops panels (Figma 73:484, 73:485,
-    // ...): after a pause to read each, the panels move sideways one screen width (at scroll speed)
-    // to the next; the big word switches halfway. The last frame, the call to action, is reached
-    // by a scale-down.
-    const wsPanels = [...document.querySelectorAll('.ws-panel')];
-    const wordsOf = (i) => [...document.querySelectorAll('.ws-word-' + i + ' .ws-swap')];   // (the entrance moves .ws-in, so the two never fight)   // a frame's big word(s)
-    const frameWords = (k) => (k === 0 ? [...document.querySelectorAll('.os-word .ws-swap')] : wordsOf(k - 1));
-    const wsRead = 0.6 * vh, dH = Wos;
-    const sH = (k) => sFill + hold + wsRead + (k - 1) * (dH + wsRead);   // move to frame k (1, 2, ...)
-    const lastWs = wsPanels.length + 1;                                  // the call to action's frame
-    const sOSx = hasOS ? sH(lastWs) + dH + wsRead : sOS;                              // after the last frame's pause, away
-    const dOSx = hasOS ? Math.max(osBottom, vh) + 10 * u : 0;                     // the full-screen video's bottom
-    // the statement follows the call to action's box (its last frame). Both move at scroll speed, so
-    // the gap between the box's bottom and "(we help you to)" stays the same while both are on
-    // screen; it was halved on 2026-11-22 (it used to start once the box's bottom passed the middle
-    // of the screen). "(we help you to)" starts 10 below the screen.
+    // after a pause to read it, "our." and "scope." move up (Figma 210:106, 2026-11-29) and the four
+    // skills pop in; after a longer pause (time to hover them), the section leaves upwards at scroll
+    // speed and the statement comes up behind it, like a normal page. (The sideways workshops cards
+    // that followed it until 2026-11-29 were removed.)
+    const wsRead = 0.6 * vh;
+    const sUp = sFill + hold + 0.4 * vh, dUp = 300 * u;
+    const sSkills = sUp + 0.6 * dUp;                                 // the words pop in from here
+    // scrolling back up (2026-11-29) the words leave first, a little after the move's end, and only a
+    // short stretch later does "our. scope." start sliding back down: the way out mirrors the way in
+    const sSkillsOut = sUp + dUp + 0.15 * vh;
+    // then the call to action (Figma 145:531, back on 2026-11-29): "our. scope.", the skills and the
+    // logos go, the video shrinks into its 827 x 593 box at 343 / 197.5 (one screen width of scroll),
+    // "to get started." and "(click me)" come in halfway; after a pause to read it, the section leaves
+    const sClick = sUp + dUp + 0.9 * vh, dClick = Wos;
+    const sOSx = hasOS ? sClick + dClick + wsRead : sOS;
+    const dOSx = hasOS ? Math.max(osBottom, vh) + 10 * u : 0;
+    // the statement follows the call to action's box: both move at scroll speed, so the gap between the
+    // box's bottom and "(we help you to)" stays the same while both are on screen (half of what it was
+    // when it started once the box's bottom passed the middle of the screen, 2026-11-22)
     const boxBottom = (vh - 982 * u) / 2 + (small ? 214 + 560 : 197.5 + 593) * u;
     const gapWas = vh + 10 * u - boxBottom + Math.max(0, Math.max(osBottom, vh) - vh / 2);
     const sSt = hasOS ? sOSx + Math.max(0, gapWas / 2 - (vh + 10 * u - boxBottom)) : sOS;
-    const ws = ['.ws-word', '.ws-panel'];
     const dSt = vh + 10 * u - (oy + 114 * u);
-    const statement = ['.st-help', '.st-big', '.st-video', '.st-copy'];
+    const statement = ['.st-help', '.st-big', '.st-video', '.st-copy', '.st-services'];
     // statement -> stretched video (Figma 137:191): the video grows from 1001 x 279 to fill the
     // width (24 from the left, 20 from the right) and 723 high, its top moving up 8; at the same
     // time, parallax: the big lines (and "(we help you to)") rise 172, the paragraph only 103.
@@ -471,7 +389,7 @@
     // speed; the video rises a little slower (parallax), grows to 826 high and settles 22 from
     // both sides and 68 from the top of the frame (phone: same shape, centred in the frame).
     // The step lasts as long as the lowest text needs to clear the top.
-    const textOut = [['.st-big', -172], ['.st-copy', -103], ['.st-help', -172]].map(([s, dy]) => {
+    const textOut = [['.st-big', -358], ['.st-copy', -103], ['.st-help', -172]].map(([s, dy]) => {
       const el = document.querySelector(s);                         // layout box, no transforms
       return el.offsetTop + el.offsetHeight + dy * u + 10 * u;
     });
@@ -484,6 +402,18 @@
     // once the zoom is complete, a black overlay fades in to 70% and the three statistics fade
     // in over it (fade starts after the zoom, agreed 2026-11-20).
     const Wst = document.querySelector('.stage').clientWidth;
+    // "services" waits off the left edge until the stretch. On phones it sits at the left margin with its
+    // baseline on the paragraph's last baseline (2026-11-30, as the old process section's "services"): both
+    // baselines 0.9215 em under their line tops (Arial; the paragraph's line-height 1.15, the link's normal)
+    const stSvc = document.querySelector('.st-services');
+    if (stSvc) {
+      if (small) {
+        const cp = document.querySelector('.st-copy'), fs1 = parseFloat(getComputedStyle(cp).fontSize), fs2 = parseFloat(getComputedStyle(stSvc).fontSize);
+        const lastBase = cp.offsetTop + cp.offsetHeight - 0.2285 * fs1;
+        document.documentElement.style.setProperty('--sts-y', ((lastBase - 0.9215 * fs2 - (vh - 982 * u) / 2) / u).toFixed(2));
+      }
+      gsap.set(stSvc, { x: -Wst });
+    }
     const sZoom = sFull + dFull + hold;
     const dZoom = 400 * u;
     const sFade = sZoom + dZoom;
@@ -515,68 +445,17 @@
     const dPt = 385 * u;
     const sPt = sPh + dPh + hold;
     const ptSteps = caps.length - 1;
-    // the order here was swapped on 2026-11-23: the process steps ("examine." ...) now come
-    // right after the partners, and the call to action after the steps, before locations.
-    // last partner -> "examine." (Figma 4:2): the whole about section (list, paragraph, photos,
-    // captions, "about") scrolls up and away while the examine frame rises in from below, one
-    // screen at scroll speed like a normal page.
+    // last partner -> call to action (Figma 154:602): the whole about section (list, paragraph, photos,
+    // captions, "about") scrolls up and away while the video with "(click me)" rises in right behind it,
+    // one screen at scroll speed. (The process steps, "examine." to "manage.", that came between them
+    // until 2026-11-30 were removed.)
     const aboutAll = ['.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap'];
-    const sEx1 = sPt + ptSteps * (dPt + hold);
-    const dEx1 = vh + 10 * u;
-    const ex = ['.ex-box', '.ex-word', '.ex-copy'];
-    const exStart = dEx1;
     const cta = ['.cta-video', '.cta-sub', '.cta-click'];
     const growScale = small ? 820 / 780 : 1195 / 815;
-    // then into the end layout (second sketch, 2026-11-20): the video ends centred on the page,
-    // 872 x 864 (size from the first sketch) at 320 / 59; "examine." slides in from the left
-    // and grows to 240, left 102, baseline 252 (top 252 - 0.8465 x 240 = 48.8); the paragraph
-    // ends at 1007 / 655 at x1.2. The text spots are estimated by eye from the sketch, relative
-    // to the video (no file to measure). Transforms with origin top-left, so the offsets below
-    // are end spot minus Figma 4:2 spot, in Figma pixels.
-    const sEx2 = sEx1 + dEx1 + hold;
-    const dEx2 = 500 * u;
-    const EX = small   // phone: the video fills the canvas width (780) and is centred vertically
-      ? { word: [403, -62.3, 1], box: [-24, -273.3, 780 / 732], copy: [0, 634.5, 1] }
-      : { word: [485, -96.8, 240 / 207], box: [-70, -319, 872 / 732], copy: [53, 593, 1.2] };
-    // every step's paragraph sits with its last line 10px above the video's bottom edge
-    // (agreed 2026-11-20). Heights differ per paragraph, so they are measured here.
-    const vidBottomF = small ? 104.7 + 772.6 : 59 + 864;            // frame units
-    const paraTopFor = (el, scale) => vidBottomF - 10 / u - (el.offsetHeight * scale) / u;
-    EX.copy[1] = paraTopFor(document.querySelector('.ex-copy'), EX.copy[2]) - 62;
-    // every step's word has the top of its own tallest letter 10px below the video's top
-    // edge (agreed 2026-11-20). The words differ ("manage." has no tall letters, the "i" dot
-    // of "examine." is higher than the "t" of "execute."), so each word's tallest letter is
-    // measured here. With line-height 1 the baseline sits 0.8465 em below the line top.
-    const vidTopF = small ? 104.7 : 59;
-    const wordPx = (small ? 207 : 240) * u;                          // rendered font size
-    const meter = document.createElement('canvas').getContext('2d');
-    meter.font = `${wordPx}px Arial`;
-    const wordTopFor = (el) => {                                     // line top, frame units
-      const ascent = Math.max(...[...el.textContent.trim()].map((ch) => meter.measureText(ch).actualBoundingBoxAscent));
-      return vidTopF + (10 - (0.8465 * wordPx - ascent)) / u;
-    };
-    EX.word[1] = wordTopFor(document.querySelector('.ex-word')) - 145.6;   // from Figma 4:2's 145.6
-    // the next steps (Figma 8:137: consult., execute., manage.), each from the one before:
-    // 1. the word slides right across the top of the screen until it is gone;
-    // 2. then, together: the video cross-fades into the next one (the next fades in on top,
-    //    then the old one is hidden, so the page never shows through), the old paragraph
-    //    slides down out of view, the new one comes in from the top, and the next word
-    //    slides in from the left to the same spot.
-    const pWords = ['.ex-word', '.pw-2', '.pw-3', '.pw-4'];
-    const pBoxes = ['.ex-box', '.pb-2', '.pb-3', '.pb-4'];
-    const pCopies = ['.ex-copy', '.pc-2', '.pc-3', '.pc-4'];
     const Wpg = document.querySelector('.stage').clientWidth;
-    // the word's slide takes 1000 of scroll (slowed from 600, 2026-11-20); text eases sine in-out
-    const dWord = 1000 * u, dSwap = 500 * u, textEase = 'sine.inOut';
-    // resting y of each paragraph (0 for "examine.", which is placed by its own transform)
-    const paraRest = pCopies.map((s, k) => (k === 0 ? null
-      : (paraTopFor(document.querySelector(s), 1) - (small ? 696.8 : 655)) * u));
-    const sSteps = sEx2 + dEx2 + hold;
-    // last step -> call to action (Figma 154:602): the manage step scrolls up and away while
-    // the video with "(click me)" rises in right behind it, one screen at scroll speed.
-    const sCta = sSteps + (pWords.length - 1) * (dWord + dSwap + hold);
+    const sCta = sPt + ptSteps * (dPt + hold);
     const dCta = vh + 10 * u;
-    const lastStep = [pWords[3], pBoxes[3], pCopies[3], '.ex-services'];   // "services" leaves with the section
+    const lastStep = aboutAll;
     // call to action -> grown (Figma 157:604): the video scales up around its centre from 815
     // to 1195 wide (x 1.466; on phones only enough to fill the width). The text stays, and the
     // page stays white (Figma shows it grey there; no darkening, agreed 2026-11-20).
@@ -632,8 +511,8 @@
     frames.scope = sAB - hold / 2;               // Figma 145:464, the FREIGEIST mask
     frames.scopeZoom = sAB + 0.5 * dAB;         // halfway into the zoom (Figma 210:66 or so)
     frames.scopeEnd = sFill + hold / 2 + 0.3 * wsRead;   // Figma 152:537, the words in
-    frames.workshops = sH(1) + dH + wsRead / 2;  // Figma 73:484
-    for (let k = 2; k <= lastWs; k++) frames['workshops' + k] = sH(k) + dH + wsRead / 2;   // Figma 73:485, ..., 145:531
+    frames.skills = sUp + dUp + 0.3 * vh;                 // Figma 210:106, the skills in
+    frames.clickme = sClick + dClick + wsRead / 2;        // Figma 145:531, the call to action
     frames.statement = sStr - hold / 2;
     frames.stretch = sFull - hold / 2;
     frames.full = sZoom - hold / 2;
@@ -644,11 +523,6 @@
     frames.lead = frames.partner1;
     frames.cta = sGrow - hold / 2;
     frames.grow = sLoc - hold / 2;
-    frames.examine = sEx2 - hold / 2;          // Figma 4:2
-    frames.examined = sSteps - hold / 2;       // the sketch's end layout
-    ['consult', 'execute', 'manage'].forEach((name, k) => {
-      frames[name] = sSteps + k * (dWord + dSwap + hold) + dWord + dSwap + hold / 2;
-    });
     frames.locations = sEnd - hold / 2;
     frames.end = sFoot - hold / 2;             // Figma 49:163
     frames.footer = sName - hold / 2;          // Figma 49:208
@@ -746,16 +620,21 @@
       .fromTo(osZoom, { p: 0 }, { p: 1, duration: dAB, ease: 'none', onUpdate: osZoom.draw, immediateRender: false }, sAB)
       .fromTo('.os-shade', { opacity: 0 }, { opacity: 0.6, duration: 0.25 * dAB, ease: 'sine.inOut', immediateRender: false }, sAB + 0.75 * dAB)
       .set('.os-video', { clipPath: 'none' }, sFill)           // the 'i' covers the screen: no cut needed
-      .to([...os, ...ws], { y: `-=${dOSx}`, duration: dOSx }, sOSx)
+      .to(['.os-video', '.ws-word'], { y: `-=${dOSx}`, duration: dOSx }, sOSx)   // (the words and logos are inside the video)
       .fromTo(statement, { y: dSt }, { y: 0, duration: dSt }, sSt)
       // statement -> stretched video
-      .to(['.st-help', '.st-big'], { y: -172 * u, duration: dStr }, sStr)
-      .to('.st-copy', { y: -103 * u, duration: dStr }, sStr)
+      .to('.st-help', { y: -172 * u, duration: dStr }, sStr)
+      // the big lines (Figma 137:191 as updated 2026-11-30): from 56 / 129 to 10 / -229
+      .to('.st-big', { x: (small ? 0 : -46) * u, y: -358 * u, duration: dStr }, sStr)   // (phones: no sideways move, it would leave the screen)
+      .to(['.st-copy', '.st-services'], { y: -103 * u, duration: dStr }, sStr)
+      // "services" (Figma 137:191, 2026-11-30) slides in from the left while the video stretches
+      .fromTo('.st-services', { x: -Wst }, { x: 0, duration: dStr, ease: 'sine.inOut', immediateRender: false }, sStr)
       .to(vidEl, { y: -8 * u, duration: dStr }, sStr)
       .fromTo(vidEl, { width: vidW0, height: vidH0 }, { width: vidW1, height: vidH1, duration: dStr, immediateRender: false }, sStr)
       // stretched -> full video
-      .to(['.st-help', '.st-big'], { y: -172 * u - dFull, duration: dFull }, sFull)
-      .to('.st-copy', { y: -103 * u - dFull, duration: dFull }, sFull)
+      .to('.st-help', { y: -172 * u - dFull, duration: dFull }, sFull)
+      .to('.st-big', { y: -358 * u - dFull, duration: dFull }, sFull)
+      .to(['.st-copy', '.st-services'], { y: -103 * u - dFull, duration: dFull }, sFull)
       .to(vidEl, { x: (small ? 0 : -2) * u, y: vidTop2 - vidEl.offsetTop, height: vidH2, duration: dFull }, sFull)
       // full video -> statistics
       .to(vidEl, { x: -vidEl.offsetLeft, y: -vidEl.offsetTop, width: Wst, height: vh, duration: dZoom }, sZoom)
@@ -784,31 +663,7 @@
         .to(caps[k], { opacity: 0, duration: dPt * 0.4 }, at)
         .fromTo(caps[k + 1], { opacity: 0 }, { opacity: 1, duration: dPt * 0.4, immediateRender: false }, at + dPt * 0.6);
     }
-    // last partner -> examine ("-=" moves each piece on from wherever it is by then)
-    tl.to(aboutAll, { y: `-=${dEx1}`, duration: dEx1 }, sEx1)
-      .fromTo(ex, { y: exStart }, { y: 0, duration: exStart, immediateRender: !preRoll(ex, exStart, sEx1) }, sEx1)
-      // examine -> the sketch's end layout
-      .to('.ex-word', { x: EX.word[0] * u, y: EX.word[1] * u, scale: EX.word[2], duration: dEx2, ease: textEase }, sEx2)
-      .to('.ex-box', { x: EX.box[0] * u, y: EX.box[1] * u, scale: EX.box[2], duration: dEx2 }, sEx2)
-      .to('.ex-copy', { x: EX.copy[0] * u, y: EX.copy[1] * u, scale: EX.copy[2], duration: dEx2, ease: textEase }, sEx2)
-      // "services" (Figma 8:137) slides in from the left into the end layout, and stays for the steps
-      .fromTo('.ex-services', { x: -Wpg }, { x: 0, duration: dEx2, ease: textEase, immediateRender: false }, sEx2);
-
-    gsap.set('.ex-services', { x: -Wpg });
-    // the next steps wait off screen: words to the left (at their 10px-under-the-top height),
-    // paragraphs a screen above their rest
-    pWords.slice(1).forEach((s) => gsap.set(s, { x: -Wpg, y: (wordTopFor(document.querySelector(s)) - (small ? 83.3 : 48.8)) * u }));
-    pCopies.slice(1).forEach((s, i) => gsap.set(s, { y: paraRest[i + 1] - vh }));
-    for (let k = 0; k < pWords.length - 1; k++) {
-      const at = sSteps + k * (dWord + dSwap + hold), swap = at + dWord;
-      tl.to(pWords[k], { x: `+=${Wpg}`, duration: dWord, ease: textEase }, at)
-        .fromTo(pBoxes[k + 1], { opacity: 0 }, { opacity: 1, duration: dSwap, immediateRender: false }, swap)
-        .set(pBoxes[k], { opacity: 0 }, swap + dSwap)
-        .to(pCopies[k], { y: `+=${vh}`, duration: dSwap, ease: textEase }, swap)
-        .fromTo(pCopies[k + 1], { y: paraRest[k + 1] - vh }, { y: paraRest[k + 1], duration: dSwap, ease: textEase, immediateRender: false }, swap)
-        .fromTo(pWords[k + 1], { x: -Wpg }, { x: 0, duration: dSwap, ease: textEase, immediateRender: false }, swap);
-    }
-    // last step -> call to action
+    // last partner -> call to action
     tl.to(lastStep, { y: `-=${dCta}`, duration: dCta }, sCta)
       .fromTo(cta, { y: dCta }, { y: 0, duration: dCta }, sCta)
       // call to action -> grown: a transform (scale), so no layout work per frame
@@ -831,57 +686,7 @@
       // drawing starts as the hero video starts to shrink; the lines end under the footer, which
       // rises from sEnd; back in fully as the statement video leaves
       startScroll: s4, endScroll: sEnd, hideFrom: sZoom, hideTo: sAb + dAb - 150 * u });
-    // the workshops frames move sideways, and the big word switches halfway (2026-11-22). The last
-    // frame, the call to action (Figma 145:531), is reached by a scale-down instead: the video
-    // shrinks from the full screen into its 827 x 593 box at 343 / 197.5 while the last panel's
-    // columns fade, and the big word switches halfway as before.
-    // frame 0 is our. scope. (2026-11-23); panel i is frame i + 1, one screen further right each.
-    // Its logo row leaves to the left with it as the workshops frame comes in.
     if (hasOS) {
-    // The cards stack (2026-11-24): every card waits one screen to the right and, on its move,
-    // slides in over the one before, which stays where it is; once covered, that one is hidden
-    // (so nothing shows around the last card when it scales down). While a card slides in, its
-    // listings grow from 75% to full size about their own middle. Same moves and timing as before.
-    gsap.set(wsPanels, { x: Wos });
-    wsPanels.forEach((p) => gsap.set(p.querySelectorAll('.ws-col'), { scale: 0.75, transformOrigin: '50% 50%' }));
-    for (let k = 1; k <= lastWs; k++) gsap.set(frameWords(k), { yPercent: 105 });
-    gsap.set(frameWords(0), { yPercent: 0 });
-    for (let k = 1; k <= lastWs; k++) {
-      const at = sH(k);
-      if (k < lastWs) {
-        const card = wsPanels[k - 1];
-        tl.fromTo(card, { x: Wos }, { x: 0, duration: dH, immediateRender: false }, at)
-          .fromTo(card.querySelectorAll('.ws-col'), { scale: 0.75 }, { scale: 1, duration: dH, immediateRender: false }, at);
-        if (k >= 2) tl.set(wsPanels[k - 2], { autoAlpha: 0 }, at + dH);
-      }
-      else {
-        const ox5 = (Wos - 1512 * u) / 2, oy5 = (vh - 982 * u) / 2;
-        const box = small ? { x: 20 * u, y: oy5 + 214 * u, w: 780 * u, h: 560 * u }
-                          : { x: ox5 + 343 * u, y: oy5 + 197.5 * u, w: 827 * u, h: 593 * u };
-        const last = wsPanels[wsPanels.length - 1];
-        const lastBg = last.querySelector('.ws-bg');
-        if (lastBg) tl.to(lastBg, { width: box.w, height: box.h, x: box.x, y: box.y, duration: dH, ease: 'sine.inOut' }, at);
-        else tl.to('.os-video', { width: box.w, height: box.h, x: box.x - osVid.offsetLeft, y: box.y - osVid.offsetTop, duration: dH, ease: 'sine.inOut' }, at);
-        tl.to(last.querySelectorAll('.ws-col'), { autoAlpha: 0, duration: 0.4 * dH }, at);
-      }
-      tl.fromTo(frameWords(k - 1), { yPercent: 0 }, { yPercent: -105, duration: 0.12 * dH, ease: 'power2.in', immediateRender: false }, at + 0.38 * dH)
-        .fromTo(frameWords(k), { yPercent: 105 }, { yPercent: 0, duration: 0.12 * dH, ease: 'power2.out', immediateRender: false }, at + 0.5 * dH);
-    }
-    // panel i (frame i + 1) with its own video: the our. scope. video goes once that frame has
-    // fully covered it; each frame's video plays only while that frame is on screen
-    const bgPanels = wsPanels.map((p, i) => [p.querySelector('.ws-bgvid'), i + 1]).filter(([v]) => v);
-    if (bgPanels.length) tl.set('.os-video', { autoAlpha: 0 }, sH(bgPanels[0][1]) + dH);
-    wsBgPlays.forEach((t) => t.kill());
-    wsBgPlays = bgPanels.map(([v, k]) => ScrollTrigger.create({
-      start: sH(k), end: k + 1 < lastWs ? sH(k + 1) + dH : sOSx + dOSx,
-      // the workshops card carries a copy of the our. scope. video: it starts where that one is
-      onToggle: (self) => {
-        if (!self.isActive) { v.pause(); return; }
-        const os = document.querySelector('.os-vid');
-        if (k === 1 && os && os.currentSrc === v.currentSrc && os.readyState > 0) v.currentTime = os.currentTime;
-        v.play().catch(() => {});
-      },
-    }));
     // the placeholder logos under "our. scope.": the row runs right to left, endlessly, while that
     // frame shows. Enough copies to cover the screen plus one; the track slides from 0 to -1 copy
     // and repeats, so the seam is never seen. Speed: 60 Figma pixels a second.
@@ -894,14 +699,73 @@
       if (logoRun) logoRun.kill();
       logoRun = gsap.fromTo(track, { x: 0 }, { x: -copyW, duration: copyW / (60 * u), ease: 'none', repeat: -1, paused: true });
       if (logoPlay) logoPlay.kill();
-      logoPlay = ScrollTrigger.create({ start: sFill - 0.05 * dAB, end: sH(1) + dH,
+      logoPlay = ScrollTrigger.create({ start: sFill - 0.05 * dAB, end: sOSx + dOSx,
         onToggle: (self) => (self.isActive && !window.WFM.reduced ? logoRun.play() : logoRun.pause()) });
     }
-    // "(click me)" takes clicks only while it shows
-    if (wsLive) wsLive.kill();
-    wsLive = ScrollTrigger.create({ start: sH(lastWs) + 0.62 * dH, end: sOSx + 0.3 * dOSx, toggleClass: { targets: '.ws-click', className: 'is-live' } });
+      // "our." and "scope." move up to Figma 210:106's places (distances in v2.css: --up-x / --up-y)
+      ['.os-our', '.os-scope'].forEach((sel) => {
+        const cs = getComputedStyle(document.querySelector(sel));      // build time only
+        const dx = (parseFloat(cs.getPropertyValue('--up-x')) || 0) * u, dy = (parseFloat(cs.getPropertyValue('--up-y')) || 0) * u;
+        tl.fromTo(sel, { x: 0, y: 0 }, { x: dx, y: dy, duration: dUp, ease: 'sine.inOut', immediateRender: false }, sUp);
+      });
+      // the skills pop in (played, as the words above) and take clicks only while they show
+      // the skills pop in going down (from sSkills, while "our. scope." is still moving up) and leave
+      // going back up from sSkillsOut, before "our. scope." moves down; while they show (and only then)
+      // they take the mouse, and the section is a link to the services page (click handler below)
+      skillTriggers.forEach((t) => t.kill());
+      skillTriggers = [
+        ScrollTrigger.create({ start: sSkills, end: sClick, onEnter: showSkills, onLeaveBack: hideSkills,
+          onLeave: () => setSkillsLive(false), onEnterBack: () => setSkillsLive(skillsShown) }),
+        ScrollTrigger.create({ start: sSkillsOut, onEnter: showSkills, onLeaveBack: hideSkills }),
+      ];
+      // the call to action: the words, skills and logos go first, the video shrinks into its box,
+      // "to get started." and "(click me)" rise in halfway (their swap layer; the same moves as the
+      // old workshops frames' last step)
+      const ox5 = (Wos - 1512 * u) / 2, oy5 = (vh - 982 * u) / 2;
+      const box = small ? { x: 20 * u, y: oy5 + 214 * u, w: 780 * u, h: 560 * u }
+                        : { x: ox5 + 343 * u, y: oy5 + 197.5 * u, w: 827 * u, h: 593 * u };
+      gsap.set('.ws-word-4 .ws-swap', { yPercent: 105 });
+      tl.fromTo('.os-word .ws-swap', { yPercent: 0 }, { yPercent: -105, duration: 0.12 * dClick, ease: 'power2.in', immediateRender: false }, sClick + 0.1 * dClick)
+        .to(['.os-skill', '.os-logos'], { autoAlpha: 0, duration: 0.2 * dClick }, sClick)
+        .to('.os-video', { width: box.w, height: box.h, x: box.x, y: box.y, duration: dClick, ease: 'sine.inOut' }, sClick)
+        .fromTo('.ws-word-4 .ws-swap', { yPercent: 105 }, { yPercent: 0, duration: 0.12 * dClick, ease: 'power2.out', immediateRender: false }, sClick + 0.5 * dClick);
+      // "(click me)" takes clicks only while it shows
+      if (wsLive) wsLive.kill();
+      wsLive = ScrollTrigger.create({ start: sClick + 0.62 * dClick, end: sOSx + 0.3 * dOSx, toggleClass: { targets: '.ws-click', className: 'is-live' } });
     }   // (hasOS)
     lineReveal(vh);
+    // the big statement lines move as "our. scope." (2026-11-30): each line rises out of its own mask (0.9 s,
+    // power4.out) as it comes up past 90% of the screen, and slides up out of it (power2.in) as it nears the
+    // top edge (just past it); scrolling back plays each the other way. Found by sampling the timeline (build time only).
+    stLineTriggers.forEach((t) => t.kill());
+    stLineTriggers = [];
+    {
+      const now = tl.time(), lines = [...document.querySelectorAll('.st-big .ws-in')];
+      gsap.set(lines, { yPercent: 0 });
+      const at = lines.map(() => [null, null]);
+      for (let t = 0; t <= sZoom && at.some(([a, b]) => b === null); t += 20) {
+        tl.time(t);
+        lines.forEach((ln, i) => {
+          const top = ln.parentNode.getBoundingClientRect().top;
+          if (at[i][0] === null && top < 0.9 * vh) at[i][0] = t;
+          if (at[i][1] === null && top < -0.03 * vh) at[i][1] = t;   // (just past the top edge: Figma 137:191 keeps the second line right at it)
+        });
+      }
+      tl.time(now);
+      lines.forEach((ln, i) => {
+        const [tIn, tOut] = at[i];
+        gsap.set(ln, { yPercent: tIn !== null && now < tIn ? 105 : tOut !== null && now >= tOut ? -105 : 0 });
+        if (tIn !== null) stLineTriggers.push(ScrollTrigger.create({ start: tIn,
+          onEnter: () => gsap.fromTo(ln, { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true }),
+          onLeaveBack: () => gsap.to(ln, { yPercent: 105, duration: 0.6, ease: 'power2.in', overwrite: true }) }));
+        if (tOut !== null) stLineTriggers.push(ScrollTrigger.create({ start: tOut,
+          onEnter: () => gsap.to(ln, { yPercent: -105, duration: 0.6, ease: 'power2.in', overwrite: true }),
+          onLeaveBack: () => gsap.fromTo(ln, { yPercent: -105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true }) }));
+      });
+    }
+    // the about paragraph fills in from when it is halfway up the screen on its way in until the lead
+    // strategist's photo has risen (the text stays put meanwhile)
+    if (window.v2FillWords && abWords.length) window.v2FillWords(tl, abWords, sAb + 0.3 * dAb, sPh + dPh);
     drawLogo();                                // the logo block in its shape for this screen right away
 
     // the call-to-action video plays only from the moment its section starts rising into view
@@ -910,19 +774,6 @@
       start: sCta, end: sLoc + dLeave,           // until it has scrolled away for "locations."
       onToggle: (self) => (self.isActive ? ctaVideo.play().catch(() => {}) : ctaVideo.pause()),
     });
-    // the process videos play only while their step is showing (2026-11-20):
-    // - the examination video (examine. and consult.): from just before "examine." rises in until
-    //   "execute."'s video has faded in over it. The consult copy starts at the examine copy's
-    //   time, so the cross-fade shows no jump;
-    // - execution (execute.): from when it starts fading in until "manage."'s has replaced it;
-    // - brand strategy (manage.): from when it starts fading in until it has left for the call to action.
-    const swapAt = (k) => sSteps + k * (dWord + dSwap + hold) + dWord;   // video k+1 starts fading in
-    const [vEx, vConsult, vExecute, vManage] = stepVideos;
-    const plays = [
-      [[vEx, vConsult], sEx1 - 200 * u, swapAt(1) + dSwap],
-      [[vExecute], swapAt(1), swapAt(2) + dSwap],
-      [[vManage], swapAt(2), sCta + dCta],
-    ];
     // the featured projects' videos (2026-11-20): only the card in focus plays (the strips show
     // their poster frame), from when it starts opening into the big card until it has folded
     // away; the first from just before the cards rise in, the last until they leave the top.
@@ -954,15 +805,6 @@
       end: j === steps ? sOut + dOut : sP + j * (dP + hold) + dP,
       onToggle: (self) => (self.isActive ? v.play().catch(() => {}) : v.pause()),
     }));
-    stepPlays.forEach((p) => p.kill());
-    stepPlays = plays.map(([vids, start, end]) => ScrollTrigger.create({
-      start, end,
-      onToggle: (self) => {
-        if (!self.isActive) { vids.forEach((v) => v.pause()); return; }
-        const t = vids[0].currentTime;
-        vids.forEach((v) => { if (Math.abs(v.currentTime - t) > 0.1) v.currentTime = t; v.play().catch(() => {}); });
-      },
-    }));
     // the closing hero video plays only from the moment it starts rising into view
     if (endPlay) endPlay.kill();
     endPlay = ScrollTrigger.create({
@@ -975,6 +817,8 @@
   // Rebuild whenever the frame scale or the screen height really changes: the probe's own
   // size changes exactly then. Build once right away so "we" never flashes at its frame 23 spot.
   splitParagraphs();
+  // "we combine our partners' ..." fills in word by word (2026-11-30, the cofounder's reference recording; ../shared-reveal.js)
+  const abWords = window.v2SplitWords ? window.v2SplitWords(document.querySelector('.ab-text')) : [];
   // ---- The entrance of "our." and "scope." (Figma 152:537; was the workshops text until
   // 2026-11-23, which now comes in sideways), as the MTM site's hero text (mtm-coiffure
   // js/intro-motion.js): each line slides up into place from behind its own bottom edge (its mask
@@ -1021,6 +865,64 @@
   // then the placeholder logo row fades in under them
   wsIntro.fromTo('.os-logos', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'sine.out' }, 0.5);
 
+  // ---- The skills of "our. scope." (Figma 210:106, 2026-11-29) ----
+  // The four words pop in as the words above did (each out of its mask, 0.9 s, power4.out, 0.08 s
+  // apart). Each word shows its own list: while the mouse is over the word or its list (a short grace
+  // lets it cross from one to the other), on keyboard focus, or on a tap where there is no hover
+  // (a second tap closes it). One list at a time.
+  const skillsIntro = gsap.timeline({ paused: true });
+  gsap.set('.os-skill .ws-in', { yPercent: 105 });
+  skillsIntro.fromTo('.os-skill .ws-in', { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08 });
+  const skillBtns = [...document.querySelectorAll('.os-skill')], skillLists = [...document.querySelectorAll('.os-list')];
+  // in at the words' own pace; out a little quicker (scrolling back), so they are gone before
+  // "our. scope." moves down
+  let skillsShown = false;
+  function setSkillsLive(on) {
+    skillBtns.forEach((b) => b.classList.toggle('is-live', on));
+    const v = document.querySelector('.os-video');
+    if (v) v.classList.toggle('is-link', on);
+    if (!on) openSkill(null);
+  }
+  function showSkills() {
+    if (skillsShown) return;
+    skillsShown = true;
+    skillsIntro.timeScale(1).play();
+    setSkillsLive(true);
+  }
+  function hideSkills() {
+    if (!skillsShown) return;
+    skillsShown = false;
+    skillsIntro.timeScale(1.8).reverse();
+    setSkillsLive(false);
+  }
+  let skillClose = 0, skillOpen = null;
+  function openSkill(k) {
+    clearTimeout(skillClose);
+    skillOpen = k;
+    skillBtns.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.skill === k)));
+    skillLists.forEach((l) => l.classList.toggle('is-open', l.dataset.skill === k));
+  }
+  const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
+  [...skillBtns, ...skillLists].forEach((el) => {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openSkill(el.dataset.skill); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(skillClose); skillClose = setTimeout(() => openSkill(null), 150); } });
+  });
+  // the fully expanded section (2026-11-29): a click anywhere on it, its words and lists included, opens
+  // the services page; on a phone a tap on a skill word only opens that word's list
+  const osVideoEl = document.querySelector('.os-video');
+  if (osVideoEl) {
+    osVideoEl.addEventListener('click', (e) => {
+      if (!osVideoEl.classList.contains('is-link')) return;
+      if (!hoverable.matches && e.target.closest && e.target.closest('.os-skill')) return;
+      location.href = new URL('services/', location.href.replace(/[?#].*$/, '')).href;
+    });
+  }
+  skillBtns.forEach((b) => {
+    b.addEventListener('click', () => openSkill(hoverable.matches ? b.dataset.skill : (skillOpen === b.dataset.skill ? null : b.dataset.skill)));
+    b.addEventListener('focus', () => openSkill(b.dataset.skill));
+    b.addEventListener('blur', () => { if (!hoverable.matches) return; skillClose = setTimeout(() => openSkill(null), 150); });
+  });
+
   // ---- "show more": more projects (Figma 208:6, 2026-11-22) ----
   // The rest of the portfolio. Each click adds the next three after the last card, and the scroll
   // carries on through them. To add a real project, fill in a line: name and tags as shown on the
@@ -1062,6 +964,21 @@
   });
 
   build();
+
+  // arriving from another page's menu or footer with a part of this page in the address
+  // (/v2/#featured, 2026-11-27): start there. The mark is taken out of the address again.
+  const jumpTo = decodeURIComponent(location.hash.slice(1));
+  if (jumpTo && window.V2.frames[jumpTo] !== undefined) {
+    history.replaceState(null, '', location.pathname + location.search);
+    // once the page has loaded (and been rebuilt for its fonts), with Lenis measuring the full
+    // page height again first: before that it can still cut the jump short at the old height
+    const go = () => requestAnimationFrame(() => {
+      const y = window.V2.frames[jumpTo];
+      const lenis = window.WFM.lenis;
+      if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);
+    });
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  }
 
   let rz;
   new ResizeObserver(() => {
