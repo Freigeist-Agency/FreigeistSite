@@ -1,0 +1,123 @@
+/* Project case studies (2026-11-30; the template is Figma 244:130, 1512 x 3514, on the light page). Everything
+   shared (stage, navbar, menu, footer, lines, colours) comes from ../v2.css; this file has the case study's own
+   layout. The page is a column of sections, so the texts can be any length: Figma's spots become each section's
+   height and the pieces' places inside it. Figma px x --au: the frame always spans the screen's width (so the
+   name and the video stay cut by the screen's right edge, as in Figma); --sw is the stage's width
+   (case-study.js). */
+:root { --au: max(var(--u), var(--sw, 100vw) / 1512); }
+@media (max-width: 767px) { :root { --au: var(--u); } }
+
+/* (2026-11-30: the logo block starts as the home page's hero block and turns into the navbar on scroll: ../shared-logo.js) */
+
+.cs-page { position: absolute; left: 0; top: 0; width: 100%; }
+.cs-sec { position: relative; margin: 0; }
+.cs-sec > * { margin: 0; }
+.cs-sec:not(.cs-text) > * { position: absolute; }
+
+/* the top (Figma 0 - 1221): "juma kaffee." 335 px, -10%, its baseline at 544.6, from x 18; \"branding.\" 36 px
+   centred on 1379, baseline 263; the video 1468 x 723 at 205 / 498 (running off the right edge). Words flip
+   colour (difference). Line-height 1: the baseline sits 0.8465 em under the line's top. */
+.cs-top { height: calc(1221 * var(--au)); }
+.cs-hero { left: calc(205 * var(--au)); top: calc(498 * var(--au)); width: calc(1468 * var(--au)); height: calc(723 * var(--au)); overflow: hidden; background: var(--void); }
+.cs-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cs-title, .cs-cat, .cs-anecdote, .cs-stats {
+  font-weight: 400; line-height: 1; letter-spacing: -0.1em; white-space: nowrap;
+  color: var(--platinum); mix-blend-mode: difference;
+}
+/* 2026-11-30: every text but the project's name is plain black (no colour flip) */
+.cs-cat, .cs-anecdote, .cs-stats { color: var(--void); mix-blend-mode: normal; }
+.cs-title { left: calc(18 * var(--au)); top: calc((544.6 - 0.8465 * 335) * var(--au)); font-size: calc(335 * var(--au)); }
+.cs-cat { left: calc(853 * var(--au)); width: calc(1052 * var(--au)); text-align: center; top: calc((263 - 0.8465 * 36) * var(--au)); font-size: calc(36 * var(--au)); }
+
+/* what we did (24 px, 24 apart, at 18 / 1366) and the opening line (96 px, -10%, from 576, baseline 1542.8);
+   Figma 1221 - 1724 */
+.cs-intro { height: calc(503 * var(--au)); }
+.cs-services {
+  left: calc(18 * var(--au)); top: calc(145 * var(--au));
+  font-size: max(12px, 24 * var(--au)); line-height: 1; letter-spacing: -0.06em;
+  color: var(--void);
+}
+.cs-anecdote { left: calc(576 * var(--au)); top: calc((1542.8 - 0.8465 * 96 - 1221) * var(--au)); font-size: calc(96 * var(--au)); }
+
+/* the story: 20 px, -6%, 1097 wide from 205 (Figma 1724), black; a blank line between paragraphs */
+.cs-text { padding: 0 0 0 calc(205 * var(--au)); }
+.cs-text > p:not(.wr-sr) {
+  position: relative; width: calc(1097 * var(--au));
+  font-size: max(12px, 20 * var(--au)); line-height: normal; letter-spacing: -0.06em; text-wrap: pretty;
+  color: var(--void);
+}
+.cs-text > p:not(.wr-sr) ~ p:not(.wr-sr) { margin-top: 1.15em; }
+
+/* the numbers: 64 px, -10%, centred on 756, baseline 2430.7 (Figma's text ends at 2161, so 215.5 under it) */
+.cs-stats-sec { height: calc(324 * var(--au)); }   /* (Figma 2161 - 2485) */
+.cs-stats { left: 0; width: 100%; text-align: center; top: calc(215.5 * var(--au)); font-size: calc(64 * var(--au)); }
+
+/* the gallery (Figma 244:140, the band 2485 - 3162; 44.5 under the numbers): the about page's curved gallery,
+   1.433 x (Figma's band, as on the services page), its middle line 343.6 into the band. \"click for more.\"
+   (Figma 244:147): a white box 142 x 40 at 835 / 2820 flipping colour, the words 24 px inside; with a mouse it
+   follows the pointer over the gallery instead (case-study.js) */
+.cs-gal { --rk: 1.433; height: calc(677 * var(--au)); -webkit-tap-highlight-color: transparent; }
+/* the gallery's click (and pointer) area: the band's box, moving with the page (the section itself never moves) */
+.cs-gal-hit { left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
+.cs-bowl {
+  left: 0; width: 100%; height: 0; top: calc(343.6 * var(--au));
+  perspective: calc(1606 * var(--au) * var(--rk)); perspective-origin: 50% 0;
+  pointer-events: none;
+}
+.cs-card {
+  position: absolute; left: calc(50% - 142 * var(--au) * var(--rk)); top: calc(-177.5 * var(--au) * var(--rk));
+  width: calc(284 * var(--au) * var(--rk)); height: calc(355 * var(--au) * var(--rk));
+  backface-visibility: hidden; will-change: transform; visibility: hidden;   /* case-study.js shows the cards it places */
+}
+.cs-card-media { position: absolute; inset: 0; overflow: hidden; background: #d9d9d9; }   /* Figma's placeholder grey */
+.cs-card-media > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cs-card-ph { position: absolute; left: 8%; bottom: 6%; font-size: max(10px, 16 * var(--au)); letter-spacing: -0.04em; color: rgba(0, 0, 0, 0.45); }
+.cs-card-media > img + .cs-card-ph { display: none; }
+.cs-more, .cs-follow {
+  height: max(28px, 40 * var(--au)); padding: 0 calc(8 * var(--au));
+  background: #fff; color: #000; border: 0; border-radius: 0; mix-blend-mode: difference;
+  font: inherit; font-size: max(14px, 24 * var(--au)); letter-spacing: -0.06em; line-height: 1; white-space: nowrap;
+  cursor: pointer;
+}
+.cs-more { left: calc(835 * var(--au)); top: calc((2820 - 2485) * var(--au)); }
+/* with a mouse: the box follows the pointer over the gallery (the one in place only shows on keyboard focus) */
+.cs-follow { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; display: grid; place-items: center; }
+.cs-follow.is-on { opacity: 1; }
+html.cs-hover .cs-more:not(:focus-visible) { opacity: 0; }
+html.cs-hover .cs-gal-hit { cursor: none; }
+html.cs-in-gal .fred { opacity: 0 !important; }        /* FRED steps aside for the button */
+
+/* \"portfolio\": 64 px, underlined, centred (Figma 3254, 92 under the band), back to the portfolio; the frame ends 186 under it */
+.cs-end { height: calc((92 + 74 + 186) * var(--au)); }
+.cs-portfolio {
+  left: 0; width: 100%; text-align: center; top: calc(92 * var(--au));
+  font-size: calc(64 * var(--au)); line-height: normal; letter-spacing: -0.06em;
+  color: var(--void);
+  text-decoration: underline; text-decoration-thickness: 3.5%; text-underline-position: from-font;
+}
+.case-study .cs-portfolio { width: auto; left: 50%; translate: -50% 0; }
+
+/* phones (no Figma frame yet), in the 820 canvas: the name 150, the video under it running off the right edge,
+   the opening line wrapping in the 780 column, the gallery 0.95 x */
+@media (max-width: 767px) {
+  .cs-top { height: calc(820 * var(--au)); }
+  .cs-title { left: calc(16 * var(--au)); top: calc(150 * var(--au)); font-size: calc(150 * var(--au)); }
+  .cs-cat { left: auto; right: calc(20 * var(--au)); width: auto; top: calc(90 * var(--au)); font-size: max(14px, 30 * var(--au)); }
+  .cs-hero { left: calc(20 * var(--au)); top: calc(330 * var(--au)); width: calc(900 * var(--au)); height: calc(443 * var(--au)); }
+  .cs-intro { height: calc(420 * var(--au)); }
+  .cs-services { left: calc(20 * var(--au)); top: calc(40 * var(--au)); font-size: max(13px, 26 * var(--au)); }
+  .cs-anecdote { left: calc(20 * var(--au)); top: calc(160 * var(--au)); width: calc(780 * var(--au)); white-space: normal; font-size: calc(80 * var(--au)); line-height: 1.05; }
+  .cs-text { padding-left: calc(20 * var(--au)); }
+  .cs-text > p:not(.wr-sr) { width: calc(780 * var(--au)); font-size: max(13px, 24 * var(--au)); }
+  .cs-stats-sec { height: calc(260 * var(--au)); }
+  .cs-stats { top: calc(140 * var(--au)); font-size: calc(64 * var(--au)); white-space: normal; }
+  .cs-gal { --rk: 0.95; height: calc(560 * var(--au)); }
+  .cs-bowl { top: calc(280 * var(--au)); }
+  .cs-more { left: 50%; translate: -50% 0; top: auto; bottom: calc(20 * var(--au)); }
+  .cs-end { height: calc(320 * var(--au)); }
+  .cs-portfolio { top: calc(90 * var(--au)); font-size: calc(72 * var(--au)); }
+}
+
+/* without the script: a plain page (the gallery's cards in a row) */
+html:not(.motion) .cs-page { position: static; }
+html:not(.motion) .cs-card { position: relative; display: inline-block; visibility: visible; }

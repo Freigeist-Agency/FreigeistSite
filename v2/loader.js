@@ -6,14 +6,19 @@
    The count takes at least MIN_MS; if the page has not finished loading by 90 it waits there
    for it (so it never claims "100" before the page is ready), up to MAX_MS.
    The page cannot scroll while it shows. Under reduced motion: no counting, it just fades out
-   once the page has loaded. */
+   once the page has loaded.
+   2026-11-30: the other v2 pages have the same loader without the counter (no .loader-count): the icon
+   brightens over the same time and lands on their navbar's logo block. */
 (function () {
   'use strict';
   const loader = document.querySelector('.loader');
   if (!loader) return;
   const icon = loader.querySelector('.loader-icon');
   const count = loader.querySelector('.loader-count');
-  const MIN_MS = 2400, MAX_MS = 8000, HOLD_AT = 90;
+  // (2026-11-30: 1 s shorter when you come from another page of the site, so switching pages is quicker)
+  let fromSite = false;
+  try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  const MIN_MS = fromSite ? 1400 : 2400, MAX_MS = 8000, HOLD_AT = 90;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   loader.classList.add('is-running');                          // the script runs: no CSS failsafe
   const lenis = window.WFM && window.WFM.lenis;
@@ -24,7 +29,7 @@
 
   const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;        // sine in-out, like the page's text
   const show = (n) => {
-    count.textContent = String(Math.round(n));
+    if (count) count.textContent = String(Math.round(n));   // (the other pages have no counter, 2026-11-30)
     icon.style.opacity = String(0.29 + 0.71 * (n / 100));
   };
   // at 100: the icon morphs into the icon cut into the hero's logo block (top left; Figma frame 12).
@@ -45,7 +50,9 @@
     // frame 12: its box at 246 / 102, 209 square, cut by the block's bottom at 208) or, further down
     // the page, in the slim navbar it has become (Figma 63:394: 0.04523 of the loader's icon, its box
     // at 0 / 18, cut by the block's bottom at 50)
-    const atTop = window.scrollY <= 5;
+    // (the other pages' block is ../shared-logo.js, the same morph as the home page's, 2026-11-30)
+    const shared = window.v2Logo && document.querySelector('.logo-block.is-morph') ? window.v2Logo() : null;
+    const atTop = shared ? shared.atTop() : window.scrollY <= 5 && !!(window.V2 && window.V2.redrawLogo);
     const I = atTop ? { x: 246, y: 102, s: 209, bottom: 208 } : { x: 0, y: 18, s: 1434 * 0.04523, bottom: 50 };
     const box = logo.getBoundingClientRect(), k = box.width / 491;
     const size = I.s * k, w0 = icon.offsetWidth;
@@ -87,7 +94,7 @@
     // hero shape back left it stuck in that shape if the page had moved during the loader)
     const restore = () => {
       logo.style.width = '';
-      if (window.V2 && window.V2.redrawLogo) window.V2.redrawLogo(); else { path.setAttribute('d', d0); logo.setAttribute('viewBox', vb0); }
+      if (window.V2 && window.V2.redrawLogo) window.V2.redrawLogo(); else if (shared) shared.redraw(); else { path.setAttribute('d', d0); logo.setAttribute('viewBox', vb0); }
       release();
     };
     gsap.timeline({ onComplete: restore })

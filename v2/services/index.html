@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>services · freigeist agency</title>
+  <link rel="icon" href="../../images/favicon.png">
+  <link rel="stylesheet" href="../v2.css">
+  <link rel="stylesheet" href="../fred.css">
+  <link rel="stylesheet" href="services.css">
+</head>
+<body data-page="services">
+  <!-- the loader, as on the home page but without the counter (2026-11-30): the blurred icon brightens, then
+       lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
+  <div class="loader" aria-hidden="true">
+    <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+  </div>
+  <!-- The services page (2026-11-27), built from the mzuka Figma frames one screen at a time.
+       The navbar, menu, footer and line elements are the home page's own (v2.css, menu.js,
+       shared-lines.js; the markup copied from /v2/index.html), so they stay identical. -->
+  <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
+       page down to make room. While open, scrolling moves the page previews in an endless
+       loop. Preview images and page addresses are placeholders until the real ones arrive. -->
+  <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
+       "de" leads to the German version once it exists. -->
+  <a class="nav-de" lang="de" hreflang="de">de</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
+  <nav class="menu" id="site-menu" aria-label="menu" inert>
+    <p class="m-loc">remote<br>nbo<br>cgn</p>
+    <a class="m-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <p class="m-social"><a>instagram.</a><br><a>linkedin.</a><br><a>x.</a></p>
+    <div class="m-slider" aria-label="pages"></div>
+    <p class="m-name" aria-live="polite">home</p>
+    <p class="m-word" aria-hidden="true">menu.</p>
+    <button class="m-exit" type="button">exit.</button>
+  </nav>
+
+  <main class="stage">
+    <!-- the brand guidelines' line elements, as on the home page (shared-lines.js) -->
+    <svg class="lines" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+    <!-- frame 1 and the sections under it scroll up together, like a normal page (services.js) -->
+    <div class="sv-page">
+      <!-- frame 1 (Figma 229:156): "the freigeist framework." cut out of the page, the video
+           showing through the letters (as the FREIGEIST opening of "our. scope." on the home page) -->
+      <div class="sv-video"><video class="sv-vid" aria-hidden="true" autoplay muted loop playsinline preload="auto" poster="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_poster.0000000.jpg"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_webm.webm" type="video/webm"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_mp4.mp4" type="video/mp4"></video></div>
+      <h1 class="sv-title">the freigeist framework.</h1>
+      <!-- the letters the video is cut to (Figma 229:180, the "Subtract" without its outer box), in
+           that box's units; services.js places and sizes them for the screen -->
+      <svg class="sv-defs" aria-hidden="true" focusable="false" width="0" height="0">
+        <clipPath id="sv-clip" clipPathUnits="userSpaceOnUse">
+          <path class="sv-letters" d="M270.127 671.111C257.259 671.111 247.227 673.51 240.029 678.309C232.941 682.998 227.979 689.159 225.144 696.792C223.072 702.463 222.036 711.133 222.036 722.801V741.284H196.027V764.185H222.036V915H251.315V764.185H274.412V915H303.855V824.053C303.855 811.621 305.491 800.171 308.763 789.702C310.944 782.832 314.597 777.489 319.723 773.672C324.848 769.746 330.628 767.783 337.062 767.783C342.764 767.783 348.466 769.119 354.169 771.789C351.505 777.331 349.411 783.684 347.89 790.848L376.679 794.773C379.841 782.451 384.694 773.89 391.237 769.092C397.889 764.185 408.14 761.731 421.989 761.731C436.82 761.732 447.997 765.057 455.521 771.709C461.083 776.616 463.864 785.068 463.864 797.063C463.864 798.154 463.809 800.717 463.7 804.751C452.468 808.677 434.966 812.057 411.193 814.893C399.525 816.31 390.801 817.783 385.021 819.31C377.17 821.491 370.082 824.707 363.757 828.96C357.541 833.213 352.47 838.883 348.544 845.972C344.727 852.951 342.819 860.693 342.819 869.199C342.819 883.703 347.945 895.644 358.195 905.022C368.446 914.291 383.113 918.926 402.196 918.926C413.755 918.926 424.551 917.018 434.584 913.201C444.726 909.384 455.249 902.841 466.154 893.572C467.027 901.751 468.99 908.893 472.043 915H502.795C499.087 908.348 496.579 901.424 495.271 894.227C494.071 886.92 493.471 869.581 493.471 842.21V802.952C493.471 789.867 492.98 780.815 491.999 775.799C490.254 767.729 487.201 761.077 482.839 755.843C478.477 750.499 471.661 746.082 462.392 742.593C453.122 739.103 441.073 737.358 426.242 737.358C411.302 737.358 398.161 739.43 386.82 743.574C378.075 746.685 370.92 750.867 365.352 756.118L368.795 746.846C358.544 740.521 348.457 737.358 338.533 737.358C331.663 737.358 325.338 739.321 319.559 743.247C313.888 747.173 307.672 755.298 300.911 767.62V741.284H251.315V725.254C251.315 714.785 253.169 707.643 256.877 703.826C260.585 700.009 266.91 698.101 275.852 698.101C281.304 698.101 287.084 698.646 293.19 699.736L297.607 674.056C287.575 672.093 278.415 671.111 270.127 671.111ZM822.647 737.358C798.657 737.358 779.137 745.428 764.088 761.567C749.039 777.707 741.515 800.389 741.515 829.614C741.515 857.858 748.93 879.832 763.761 895.535C778.701 911.129 798.875 918.926 824.283 918.926C844.457 918.926 861.033 914.019 874.01 904.204C886.987 894.39 895.875 880.595 900.673 862.82L870.248 859.058C865.777 871.489 859.724 880.54 852.091 886.211C844.457 891.881 835.243 894.717 824.447 894.717C809.944 894.717 797.839 889.646 788.134 879.505C778.428 869.363 773.03 854.75 771.939 835.667H901.49C901.599 832.178 901.654 829.56 901.654 827.815C901.654 799.136 894.293 776.889 879.571 761.077C864.85 745.265 845.875 737.358 822.647 737.358ZM1183.39 737.358C1161.91 737.358 1143.7 743.792 1128.76 756.66C1110.88 772.145 1101.93 795.973 1101.93 828.143C1101.93 857.477 1109.4 879.941 1124.34 895.535C1139.39 911.129 1159.08 918.926 1183.39 918.926C1198.55 918.926 1212.51 915.382 1225.27 908.294C1238.14 901.206 1247.9 891.282 1254.55 878.523C1261.31 865.656 1264.69 848.044 1264.69 825.688C1264.69 798.099 1257.11 776.507 1241.95 760.913C1226.8 745.21 1207.28 737.359 1183.39 737.358ZM687.503 737.358C665.475 737.358 647.591 747.5 633.851 767.783C630.47 758.187 624.635 750.717 616.348 745.374C608.169 740.031 597.646 737.358 584.778 737.358C573.219 737.358 562.913 739.976 553.862 745.21C544.811 750.335 537.56 757.151 532.107 765.657V741.284H505.771V915H535.215V824.871C535.215 809.059 536.797 796.954 539.959 788.558C543.121 780.161 548.192 773.781 555.171 769.419C562.259 765.057 569.948 762.876 578.235 762.876C589.14 762.876 596.992 766.148 601.79 772.69C606.588 779.233 608.987 789.048 608.987 802.134V915H638.431V814.075C638.431 796.191 642.466 783.214 650.535 775.145C658.605 766.966 668.746 762.876 680.96 762.876C687.721 762.876 693.61 764.458 698.626 767.62C703.642 770.783 707.077 774.981 708.931 780.215C710.894 785.34 711.875 793.792 711.875 805.569V915H741.155V795.755C741.155 775.908 736.52 761.24 727.251 751.753C717.982 742.157 704.732 737.358 687.503 737.358ZM883.203 741.284L936.364 915H967.116L1002.29 781.36L1008.99 810.967L1036.64 915H1067.22L1121.53 741.284H1092.91L1063.13 841.719L1053.16 875.252L1044.49 842.046L1018.48 741.284H988.218L960.573 843.027C955.012 865.055 952.013 876.997 951.577 878.851L941.271 841.556L913.628 741.284H883.203ZM1344.09 675.2V739.554C1339.24 738.091 1334.43 737.358 1329.66 737.358C1322.79 737.358 1316.47 739.321 1310.69 743.247C1305.02 747.173 1298.8 755.298 1292.04 767.62V741.284H1265.54V915H1294.98V824.053C1294.98 811.621 1296.62 800.171 1299.89 789.702C1302.07 782.832 1305.73 777.489 1310.85 773.672C1315.98 769.746 1321.76 767.783 1328.19 767.783C1333.49 767.783 1338.79 768.938 1344.09 771.244V915H1373.53V846.136L1394.31 826.18L1451.72 915H1519.8V881.468H1486.27V912.359L1414.92 805.732L1481.33 741.284H1443.22L1373.53 811.948V675.2H1344.09ZM463.7 838.611C463.7 851.588 462.119 861.403 458.957 868.055C454.813 876.669 448.324 883.485 439.491 888.501C430.658 893.408 420.571 895.862 409.23 895.862C397.781 895.862 389.056 893.245 383.059 888.011C377.17 882.776 374.226 876.233 374.226 868.382C374.226 863.257 375.588 858.621 378.314 854.478C381.041 850.225 384.912 847.008 389.929 844.827C394.945 842.646 403.505 840.683 415.609 838.938C436.983 835.885 453.013 832.177 463.7 827.815V838.611ZM1183.39 761.731C1197.9 761.732 1210 767.293 1219.71 778.416C1229.52 789.43 1234.43 805.679 1234.43 827.161C1234.43 849.952 1229.58 866.909 1219.87 878.032C1210.17 889.155 1198.01 894.717 1183.39 894.717C1168.67 894.717 1156.46 889.21 1146.75 878.196C1137.05 867.073 1132.2 850.388 1132.2 828.143C1132.2 805.896 1137.05 789.266 1146.75 778.252C1156.46 767.238 1168.67 761.731 1183.39 761.731ZM822.975 761.567C837.914 761.567 850.074 767.238 859.452 778.579C865.559 785.885 869.267 796.846 870.575 811.458H773.575C774.557 796.3 779.628 784.196 788.788 775.145C798.057 766.093 809.452 761.567 822.975 761.567ZM1018.67 437.358C1003.3 437.358 989.886 441.175 978.436 448.809C967.094 456.442 958.425 467.293 952.428 481.36C946.43 495.319 943.431 510.586 943.431 527.161C943.431 551.261 949.974 571.926 963.06 589.155C976.146 606.385 994.63 615 1018.51 615C1037.7 615 1053.73 607.421 1066.6 592.264C1066.71 611.456 1066 624.051 1064.48 630.049C1061.86 639.863 1056.84 647.497 1049.43 652.949C1042.01 658.402 1031.49 661.128 1017.86 661.128C1005.21 661.128 995.229 658.402 987.923 652.949C982.47 648.914 979.145 642.48 977.945 633.647L949.319 629.395C948.883 648.151 955.045 662.164 967.804 671.434C980.562 680.812 997.301 685.501 1018.02 685.501C1035.47 685.501 1050.14 682.229 1062.02 675.687C1074.02 669.144 1082.74 660.201 1088.19 648.86C1093.76 637.628 1096.54 618.49 1096.54 591.445V441.284H1069.38V462.222C1056.08 445.646 1039.18 437.358 1018.67 437.358ZM481.465 437.358C457.474 437.358 437.954 445.428 422.905 461.567C407.856 477.707 400.332 500.389 400.332 529.614C400.332 557.858 407.747 579.832 422.578 595.535C437.518 611.129 457.692 618.926 483.101 618.926C503.275 618.926 519.85 614.018 532.827 604.204C545.804 594.39 554.691 580.595 559.489 562.82L529.064 559.058C524.594 571.489 518.542 580.54 510.908 586.211C503.275 591.882 494.06 594.717 483.264 594.717C468.76 594.717 456.656 589.646 446.95 579.505C437.245 569.363 431.847 554.75 430.757 535.667H560.308C560.417 532.178 560.471 529.56 560.471 527.815C560.471 499.136 553.11 476.889 538.389 461.077C523.667 445.265 504.692 437.359 481.465 437.358ZM677.982 371.111C665.115 371.111 655.082 373.51 647.885 378.309C640.797 382.998 635.835 389.159 633 396.792C630.928 402.463 629.892 411.132 629.892 422.801V441.284H603.884V464.185H629.892V615H659.172V464.185H682.269V615H711.712V524.053C711.712 511.621 713.348 500.171 716.619 489.702C718.8 482.832 722.453 477.489 727.578 473.672C732.703 469.746 738.483 467.783 744.917 467.783C751.484 467.783 758.05 469.554 764.617 473.095C755.431 487.94 750.839 506.781 750.839 529.614C750.839 557.858 758.254 579.832 773.085 595.535C788.025 611.129 808.199 618.926 833.607 618.926C853.781 618.926 870.357 614.018 883.334 604.204C896.311 594.39 905.198 580.595 909.996 562.82L879.571 559.058C875.1 571.489 869.048 580.54 861.415 586.211C853.782 591.882 844.566 594.717 833.771 594.717C819.267 594.717 807.162 589.646 797.457 579.505C787.752 569.363 782.354 554.75 781.264 535.667H910.814C910.924 532.178 910.978 529.56 910.978 527.815C910.978 499.136 903.617 476.889 888.896 461.077C874.174 445.265 855.199 437.359 831.972 437.358C807.981 437.358 788.461 445.428 773.412 461.567C772.041 463.038 770.732 464.563 769.485 466.143L776.65 446.846C766.4 440.521 756.313 437.358 746.39 437.358C739.52 437.358 733.195 439.321 727.415 443.247C721.744 447.173 715.529 455.298 708.768 467.62V441.284H659.172V425.254C659.172 414.785 661.026 407.643 664.733 403.826C668.441 400.009 674.766 398.101 683.708 398.101C689.16 398.101 694.94 398.646 701.047 399.736L705.463 374.056C695.43 372.093 686.27 371.111 677.982 371.111ZM1179.01 437.358C1155.02 437.358 1135.5 445.428 1120.45 461.567C1105.4 477.707 1097.88 500.389 1097.88 529.614C1097.88 557.858 1105.29 579.832 1120.12 595.535C1135.06 611.129 1155.24 618.926 1180.65 618.926C1200.82 618.926 1217.4 614.018 1230.37 604.204C1243.35 594.39 1252.24 580.595 1257.04 562.82L1226.61 559.058C1222.14 571.489 1216.09 580.54 1208.45 586.211C1200.82 591.882 1191.61 594.717 1180.81 594.717C1166.31 594.717 1154.2 589.646 1144.5 579.505C1134.79 569.363 1129.39 554.75 1128.3 535.667H1257.85C1257.96 532.178 1258.02 529.56 1258.02 527.815C1258.02 499.136 1250.66 476.889 1235.93 461.077C1221.21 445.265 1202.24 437.359 1179.01 437.358ZM1441.15 398.265V441.284H1419.56V462.249C1418.93 461.213 1418.26 460.221 1417.57 459.277C1412.66 452.516 1405.03 447.173 1394.67 443.247C1384.42 439.321 1372.47 437.358 1358.84 437.358C1349.79 437.358 1341.29 438.558 1333.33 440.957C1325.47 443.247 1319.26 446.082 1314.68 449.463C1308.57 453.825 1303.72 459.332 1300.12 465.984C1296.63 472.527 1294.89 479.67 1294.89 487.412C1294.89 495.918 1297.01 503.715 1301.27 510.804C1305.63 517.783 1311.95 523.289 1320.24 527.324C1328.64 531.25 1343.63 535.939 1365.22 541.392C1381.25 545.426 1391.29 548.753 1395.32 551.37C1401.1 555.187 1403.99 560.421 1403.99 567.073C1403.99 574.488 1400.72 580.977 1394.18 586.538C1387.63 591.991 1377.6 594.717 1364.08 594.717C1350.67 594.717 1340.2 591.609 1332.67 585.394C1325.26 579.178 1320.73 570.235 1319.1 558.567L1290.27 563.101V441.284H1260.83V615H1290.27V564.729C1293.69 582.374 1301.11 595.751 1312.55 604.858C1324.44 614.237 1341.67 618.926 1364.24 618.926C1377.87 618.926 1390.09 616.582 1400.88 611.893C1411.68 607.094 1419.91 600.387 1425.58 591.772C1431.36 583.049 1434.25 573.779 1434.25 563.965C1434.25 553.932 1431.91 545.535 1427.22 538.774C1422.53 532.013 1416.04 526.888 1407.75 523.398C1399.57 519.8 1385.07 515.22 1364.24 509.658C1349.85 505.732 1341.18 503.224 1338.23 502.134C1333.11 500.062 1329.35 497.445 1326.95 494.282C1324.55 491.229 1323.35 487.794 1323.35 483.978C1323.35 477.98 1326.24 472.745 1332.02 468.274C1337.8 463.803 1347.45 461.567 1360.97 461.567C1372.42 461.567 1381.25 464.076 1387.47 469.092C1393.79 474.108 1397.61 481.087 1398.92 490.029L1427.71 486.104C1426.28 477.432 1423.93 470.126 1420.68 464.185H1441.15V564.129C1441.15 581.795 1442.35 593.408 1444.75 598.97C1447.15 604.422 1451.3 608.839 1457.18 612.22C1463.07 615.6 1471.36 617.29 1482.05 617.29C1488.59 617.29 1496.01 616.418 1504.29 614.673L1500.04 588.665C1494.7 589.428 1490.39 589.81 1487.12 589.81C1482.76 589.81 1479.38 589.101 1476.98 587.684C1474.69 586.266 1473 584.357 1471.91 581.958C1470.92 579.559 1470.43 574.161 1470.43 565.765V464.185H1500.04V441.284H1470.43V380.599L1441.15 398.265ZM257.172 375.2V441.284H232.112V380.599L202.832 398.265V441.284H181.24V464.185H202.832V564.129C202.832 581.795 204.032 593.408 206.431 598.97C208.83 604.422 212.974 608.839 218.862 612.22C224.751 615.6 233.039 617.29 243.726 617.29C249.846 617.29 256.73 616.527 264.378 615H286.615V519.964C286.615 506.333 288.251 495.646 291.522 487.903C294.794 480.161 300.246 474.054 307.88 469.583C315.622 465.003 323.855 462.713 332.579 462.713C344.247 462.713 353.244 466.093 359.569 472.854C366.003 479.507 369.22 490.194 369.22 504.915V615H398.663V504.915C398.663 487.904 396.591 474.926 392.447 465.984C388.412 457.042 381.651 450.063 372.164 445.047C362.677 439.922 351.499 437.358 338.632 437.358C317.694 437.358 300.355 445.319 286.615 461.24V375.2H257.172ZM913.791 441.284V615H943.234V441.284H913.791ZM1020.8 461.731C1034.11 461.732 1045.45 467.129 1054.83 477.925C1064.31 488.721 1069.06 504.751 1069.06 526.016C1069.06 548.262 1064.48 564.619 1055.32 575.088C1046.16 585.448 1034.81 590.628 1021.29 590.628C1007.66 590.628 996.32 585.393 987.269 574.925C978.217 564.456 973.692 547.826 973.692 525.034C973.692 504.097 978.272 488.34 987.433 477.762C996.593 467.075 1007.72 461.731 1020.8 461.731ZM257.172 589.247C253.874 589.62 251.083 589.81 248.797 589.81C244.435 589.81 241.054 589.101 238.655 587.684C236.365 586.266 234.674 584.357 233.584 581.958C232.603 579.559 232.112 574.161 232.112 565.765V464.185H257.172V589.247ZM481.792 461.567C496.732 461.568 508.89 467.238 518.269 478.579C524.375 485.885 528.083 496.845 529.392 511.458H432.393C433.374 496.3 438.444 484.196 447.604 475.145C456.874 466.093 468.27 461.567 481.792 461.567ZM832.299 461.567C847.238 461.568 859.397 467.238 868.775 478.579C874.882 485.885 878.59 496.845 879.898 511.458H782.899C783.881 496.3 788.951 484.196 798.111 475.145C807.381 466.093 818.777 461.567 832.299 461.567ZM1179.34 461.567C1194.28 461.568 1206.44 467.238 1215.81 478.579C1221.92 485.885 1225.63 496.845 1226.94 511.458H1129.94C1130.92 496.3 1135.99 484.196 1145.15 475.145C1154.42 466.093 1165.82 461.567 1179.34 461.567ZM913.791 375.2V409.061H943.234V375.2H913.791ZM1260.83 375.2V409.061H1290.27V375.2H1260.83Z"/>
+        </clipPath>
+      </svg>
+      <p class="sv-copy">when they start growing, the biggest issue most brands battle with is trust. at freigeistagency™ we have specialised in working with business leadership, to build and leverage trust infrastructure that allows them to scale sustainably.</p>
+      <a class="sv-portfolio" href="../portfolio/">portfolio</a>
+      <!-- section 01 (Figma 73:485, 1319 tall): the first part of the framework, "thamani." (value).
+           Four sections like this follow frame 1, 1487 apart as in the reference page (Figma 73:457); the page scrolls through it like a
+           normal page (services.js). The box is the examination video (Figma shows its first frame). -->
+      <section class="sv-sec sv-sec-1" style="--k: 0" aria-label="01 thamani. (value)">
+        <p class="sv-num" aria-hidden="true">01</p>
+        <h2 class="sv-name">thamani.</h2>
+        <p class="sv-label sv-label-value">(value)</p>
+        <p class="sv-text">placeholder text about how we corner the unique value of the business</p>
+        <div class="sv-box" aria-hidden="true"><video class="sv-boxvid" muted loop playsinline preload="metadata" poster="../../videos/examination_video_poster.0000000.jpg"><source src="../../videos/examination_video_webm.webm" type="video/webm"><source src="../../videos/examination_video_mp4.mp4" type="video/mp4"></video></div>
+        <p class="sv-label sv-label-disc">(disciplines)</p>
+        <ul class="sv-list"><li>brand, advertising &amp; sales audit.</li><li>market audit.</li></ul>
+        <a class="sv-call" href="mailto:sema@freigeist.agency">book a discovery call</a>
+      </section>
+      <!-- section 02 (Figma 224:26), as section 01 -->
+      <section class="sv-sec sv-sec-2" style="--k: 1" aria-label="02 mwelekeo. (direction)">
+        <p class="sv-num" aria-hidden="true">02</p>
+        <h2 class="sv-name">mwelekeo.</h2>
+        <p class="sv-label sv-label-value">(direction)</p>
+        <p class="sv-text">placeholder text about how we change the trajectory of where the business is going</p>
+        <div class="sv-box" aria-hidden="true"><video class="sv-boxvid" muted loop playsinline preload="metadata" poster="../../videos/examination_video_poster.0000000.jpg"><source src="../../videos/examination_video_webm.webm" type="video/webm"><source src="../../videos/examination_video_mp4.mp4" type="video/mp4"></video></div>
+        <p class="sv-label sv-label-disc">(disciplines)</p>
+        <ul class="sv-list"><li>brand, sales &amp; advertising strategy.</li><li>campaign strategy.</li></ul>
+        <a class="sv-call" href="mailto:sema@freigeist.agency">book a discovery call</a>
+      </section>
+      <!-- section 03 (Figma 224:33), as section 01 -->
+      <section class="sv-sec sv-sec-3" style="--k: 2" aria-label="03 uhai. (life)">
+        <p class="sv-num" aria-hidden="true">03</p>
+        <h2 class="sv-name">uhai.</h2>
+        <p class="sv-label sv-label-value">(life)</p>
+        <p class="sv-text">placeholder text about how we bring the brand to life with visual identity</p>
+        <div class="sv-box" aria-hidden="true"><video class="sv-boxvid" muted loop playsinline preload="metadata" poster="../../videos/brand_strategy_video_poster.0000000.jpg"><source src="../../videos/brand_strategy_video_webm.webm" type="video/webm"><source src="../../videos/brand_strategy_video_mp4.mp4" type="video/mp4"></video></div>
+        <p class="sv-label sv-label-disc">(disciplines)</p>
+        <ul class="sv-list"><li>design.</li><li>webdevelopment.</li><li>creative direction.</li><li>art direction.</li><li>photo &amp; video production.</li></ul>
+        <a class="sv-call" href="mailto:sema@freigeist.agency">book a discovery call</a>
+      </section>
+      <!-- section 04 (Figma 224:47), as section 01 -->
+      <section class="sv-sec sv-sec-4" style="--k: 3" aria-label="04 uongozi. (leadership)">
+        <p class="sv-num" aria-hidden="true">04</p>
+        <h2 class="sv-name">uongozi.</h2>
+        <p class="sv-label sv-label-value">(leadership)</p>
+        <p class="sv-text">placeholder text about how we position the brand as market leader</p>
+        <div class="sv-box" aria-hidden="true"><video class="sv-boxvid" muted loop playsinline preload="metadata" poster="../../videos/execution_video_poster.0000000.jpg"><source src="../../videos/execution_video_webm.webm" type="video/webm"><source src="../../videos/execution_video_mp4.mp4" type="video/mp4"></video></div>
+        <p class="sv-label sv-label-disc">(disciplines)</p>
+        <ul class="sv-list"><li>social media management.</li><li>campaign direction.</li><li>media buying.</li><li>consulting (for in house teams)</li></ul>
+        <a class="sv-call" href="mailto:sema@freigeist.agency">book a discovery call</a>
+      </section>
+      <!-- the gallery (Figma 229:55, 1835 tall, 345 under section 04 as in the reference 73:457):
+           eight live-site videos in a curved gallery seen from inside (2026-11-30: the about page's, which is the MTM
+           site's social slider: the first slides in from the left, then it turns as you scroll; services.js); the white page
+           turns black block by block (the pixel transition); the library of skills on the black.
+           Layers: blocks, black band (on through the call to action), the black section's own lines,
+           the gallery, words -->
+      <section class="sv-gal" aria-label="our library of individual skills">
+        <!-- the pixel transition (2026-11-27, as the MTM site's js/checker.js): black blocks appear over the
+             gallery (its ring too) as you scroll until the page is black; services.js builds the blocks -->
+        <div class="sg-checker" aria-hidden="true"></div>
+        <div class="sg-black" aria-hidden="true"></div>
+        <!-- the line elements of the black section (2026-11-27): a set of its own (shared-lines.js), which only
+             starts once the screen is fully black, drawing in from beyond the screen's sides; services.js -->
+        <svg class="lines-black" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <!-- the gallery (Figma 229:55's band, 2026-11-30): over the pixel transition, the black band and the black
+             section's lines, under the title and the skills -->
+        <div class="sg-ringclip" aria-hidden="true">
+          <div class="sg-bowl" aria-hidden="true">
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/Scene-1_poster.0000000.jpg"><source src="../../videos/Scene-1_webm.webm" type="video/webm"><source src="../../videos/Scene-1_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_poster.0000000.jpg"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_webm.webm" type="video/webm"><source src="../../videos/MOTUS-INTIMI-RENDER---NO-TEXT_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_poster.0000000.jpg"><source src="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_webm.webm" type="video/webm"><source src="../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/Scene-7_poster.0000000.jpg"><source src="../../videos/Scene-7_webm.webm" type="video/webm"><source src="../../videos/Scene-7_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/Sequenz-01_1_poster.0000000.jpg"><source src="../../videos/Sequenz-01_1_webm.webm" type="video/webm"><source src="../../videos/Sequenz-01_1_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/WhatsApp-Video-2026-05-18-at-21.39.01_poster.0000000.jpg"><source src="../../videos/WhatsApp-Video-2026-05-18-at-21.39.01_webm.webm" type="video/webm"><source src="../../videos/WhatsApp-Video-2026-05-18-at-21.39.01_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/examination_video_poster.0000000.jpg"><source src="../../videos/examination_video_webm.webm" type="video/webm"><source src="../../videos/examination_video_mp4.mp4" type="video/mp4"></video></div>
+            <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/execution_video_poster.0000000.jpg"><source src="../../videos/execution_video_webm.webm" type="video/webm"><source src="../../videos/execution_video_mp4.mp4" type="video/mp4"></video></div>
+          </div>
+        </div>
+        <h2 class="sg-title">our library of<br>individual skills.</h2>
+        <!-- the four skill groups; on phones (2026-11-29) a centred column where a tap on a heading opens its list
+             under it (services.js); elsewhere the wrapper is not a box and the groups keep their Figma places -->
+        <div class="sg-skills">
+          <h3 class="sg-head sg-h1" data-cluster="1">strategy.</h3>
+          <ul class="sg-list sg-l1" data-cluster="1"><li>social media.</li><li>advertising.</li><li>brand &amp; identity.</li><li>creative.</li></ul>
+          <h3 class="sg-head sg-h2" data-cluster="2">design.</h3>
+          <ul class="sg-list sg-l2" data-cluster="2"><li>websites.</li><li>brand visual identity.</li><li>experience.</li><li>exhibition stands.</li><li>3d.</li><li>motion.</li><li>ad-creative.</li><li>ui/ux.</li><li>design systems.</li></ul>
+          <h3 class="sg-head sg-h3" data-cluster="3">direction.</h3>
+          <ul class="sg-list sg-l3" data-cluster="3"><li>content.</li><li>ad-campaigns.</li><li>creative.</li><li>design.</li><li>rendering.</li></ul>
+          <h3 class="sg-head sg-h4" data-cluster="4">retainers.</h3>
+          <ul class="sg-list sg-l4" data-cluster="4"><li>media buying.</li><li>social media.</li><li>consulting.</li><li>ad-creative.</li></ul>
+        </div>
+      </section>
+      <!-- the call to action (Figma 229:144, 1079 tall, right after the gallery): on the black (the gallery's
+           band runs on under it), the video in its 827 x 593 box (vitali koch, the black-background
+           version sent for the featured projects, 2026-11-27), "to get started." and "(click me)", as on the
+           home page's last workshops frame; "(click me)" starts an email -->
+      <section class="sv-cta" aria-label="get started">
+        <div class="sc-box" aria-hidden="true"><video muted loop playsinline preload="metadata" poster="../../videos/Sequenz-01_1_poster.0000000.jpg"><source src="../../videos/Sequenz-01_1_webm.webm" type="video/webm"><source src="../../videos/Sequenz-01_1_mp4.mp4" type="video/mp4"></video></div>
+        <p class="sc-pre" aria-hidden="true">to get started.</p>
+        <a class="sc-click" href="mailto:sema@freigeist.agency" aria-label="to get started: send us an email">(click me)</a>
+      </section>
+    </div>
+
+    <!-- Figma frame 49:163: the hero's rock video again, filling the screen. After the
+         locations so it rises over the globe. Loads only when it is about to show. -->
+    <!-- Figma 49:208 (footer): the platinum page the video shrinks onto; rises with the video -->
+    <div class="end-bg" aria-hidden="true"></div>
+    <!-- the footer video (2026-11-27): the call to action's (vitali koch), which grows from its box to the
+         full screen and carries on here; services.js -->
+    <video class="end-video" muted loop playsinline preload="metadata"
+           poster="../../videos/Sequenz-01_1_poster.0000000.jpg" aria-hidden="true">
+      <source src="../../videos/Sequenz-01_1_webm.webm" type="video/webm">
+      <source src="../../videos/Sequenz-01_1_mp4.mp4" type="video/mp4">
+    </video>
+
+    <!-- Figma 49:294: the name across the shrunken video. After the video so its colour flip
+         turns it light over the picture and black on the platinum page. -->
+    <p class="foot-word">freigeistagency™</p>
+    <!-- Figma 49:282, the final footer: the email above, three link columns below.
+         Link addresses (other than the email) added later. -->
+    <a class="foot-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <nav class="foot-col foot-col-1" aria-label="site"><a href="./" aria-current="page">services.</a><a href="../portfolio/">portfolio.</a><a href="../about/">about.</a></nav>
+    <nav class="foot-col foot-col-2" aria-label="legal"><a>terms &amp; conditions.</a><a>privacy policy.</a><a>imprint.</a></nav>
+    <nav class="foot-col foot-col-3" aria-label="social"><a>instagram.</a><a>linkedin.</a><a>x.</a></nav>
+
+    <!-- the navbar's left element (Figma 63:394), already in its nav shape on this page -->
+    <svg class="logo-block" viewBox="0 0 491 50" preserveAspectRatio="none" role="img" aria-label="freigeist"><a href="../"><path fill="#fff" d="M491 50H62.6738L60.5615 28.0742L60.5254 27.6943L60.249 27.4365L50.6318 18.4453L50.1553 18L49.4854 18.1631L27.4043 23.5283L26.8457 23.6641L26.5068 24.2354L11.2227 50H0V0H491V50ZM58.6934 28.5869C58.7739 30.6143 59.1595 40.3198 59.5439 50H17.9385L28.7334 26.0488C29.9322 25.743 48.3271 21.0498 49.4717 20.7578C50.3781 21.5273 58.1634 28.137 58.6934 28.5869ZM48.1455 43.7949L55.5469 40.8955V35.376L48.1455 43.7949ZM32.8896 38.6484L44.6562 43.418L34.8105 31.9072L32.8896 38.6484Z"/></a></svg>
+  </main>
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script src="../../js/vendor/gsap/3.15.0/gsap.min.js"></script>
+  <script src="../../js/vendor/gsap/3.15.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="../shared-lines.js"></script>
+  <script src="../shared-reveal.js"></script>
+  <script src="../shared-logo.js"></script>
+  <script src="services.js"></script>
+  <script src="../menu.js"></script>
+  <script src="../loader.js"></script>
+  <script src="../fred.js"></script>
+</body>
+</html>

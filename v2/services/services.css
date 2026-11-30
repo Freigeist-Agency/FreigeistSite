@@ -1,0 +1,249 @@
+/* The services page (2026-11-27). Everything shared with the home page (stage, navbar, menu,
+   footer, lines, colours, --u) comes from ../v2.css; this file has only the services frames.
+   Figma frames here are 1079 tall, so heights are taken from their middle: y - 48.5. */
+
+/* (2026-11-30: the logo block starts as the home page's hero block and turns into the navbar on scroll: ../shared-logo.js) */
+
+/* ---- frame 1 (Figma 229:156): "the freigeist framework." ----
+   The title's letters are cut out of the page and the video shows through them: the video fills
+   the screen and is cut to the letters' shape (#sv-clip, placed by services.js). The real title
+   is in the page for screen readers and search, but not drawn as text. */
+.sv-title {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.sv-video {
+  position: absolute; left: 0; top: 0; width: 100%; height: var(--vh);
+  overflow: hidden; pointer-events: none;
+  background: var(--void);
+}
+.motion .sv-video { clip-path: url(#sv-clip); }
+.sv-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+.sv-copy, .sv-portfolio {
+  --ax: 0.5; --ay: 0.5;
+  position: absolute;
+  left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u));
+  top: calc(var(--ay) * (var(--vh) - 982 * var(--u)) + var(--y) * var(--u));
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: normal;
+}
+/* the paragraph (2026-11-29: new text from the cofounder): 24 px at 757 / 828, flipping colour (white,
+   difference). Figma's box is 491 wide
+   but its render breaks the lines at about 385 (five lines, the longest "the ability to position
+   themselves at the"), so the column is 385 wide, which gives exactly its line breaks (measured). */
+.sv-copy {
+  --x: 757; --y: 779.5;
+  width: calc(385 * var(--u));
+  font-size: max(12px, 24 * var(--u));
+  color: #fff;
+  mix-blend-mode: difference;
+}
+/* "portfolio": 40 px, underlined, black, at 206 / 994; leads to the home page's portfolio */
+.sv-portfolio {
+  --x: 206; --y: 945.5;
+  font-size: calc(40 * var(--u));
+  color: var(--void);
+  text-decoration: underline;
+  text-decoration-thickness: 3.5%;
+  text-underline-position: from-font;
+}
+
+/* ---- the page under frame 1 (2026-11-27): frame 1 and the sections below it scroll up together
+   (services.js moves each piece; the wrappers themselves never move, so colour flips keep working) ---- */
+.sv-page { position: absolute; left: 0; top: 0; width: 100%; height: var(--vh); }
+
+/* ---- frame 2 (Figma 73:485): "01 thamani." (value), 1319 tall, starting right under frame 1.
+   Positions are Figma's, from the section's top; across, the frame is centred like every frame,
+   and the video box keeps to the screen's left edge as in Figma. ---- */
+/* sections 01-04 (Figma 73:485, 224:26, 224:33, 224:47), --k = 0..3: as in the reference page (Figma
+   73:457), section k starts at 1319 + 1487 k on the page (1319 tall, 168 between them); frame 1 is
+   1079 tall and sits on the screen like every frame (y - 48.5) */
+.sv-sec { position: absolute; left: 0; width: 100%; height: calc(var(--sec-h) * var(--u)); --sec-h: 1319;
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + (1270.5 + 1487 * var(--k, 0)) * var(--u)); }
+.sv-sec > * {
+  --ax: 0.5;
+  position: absolute;
+  left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  margin: 0; padding: 0;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: normal;
+  color: var(--void);
+}
+/* "01": 335 px, centred in a 599 box at 247, its middle at 197 (line-height 1: top 29.4); flips */
+.sv-num  { --x: 247; --y: 29.4; width: calc(599 * var(--u)); text-align: center; font-size: calc(335 * var(--u)); line-height: 1; letter-spacing: -0.1em; color: var(--platinum); mix-blend-mode: difference; }
+/* "thamani.": 128 px at 567 / 234, white, flipping colour over "01" */
+.sv-name { --x: 567; --y: 234; font-size: calc(128 * var(--u)); color: #fff; mix-blend-mode: difference; }
+.sv-label { font-size: max(10px, 16 * var(--u)); }
+.sv-label-value { --x: 204; --y: 336; }
+.sv-label-disc  { --x: 946; --y: 886; font-size: max(10px, 14 * var(--u)); }
+.sv-text { --x: 946; --y: 523; width: calc(541 * var(--u)); font-size: max(12px, 24 * var(--u)); text-wrap: balance; }   /* balanced, as in Figma */
+.sv-list { --x: 946; --y: 917; width: calc(476 * var(--u)); list-style: none; font-size: max(12px, 20 * var(--u)); }
+/* the box: 751 x 744 at the left edge, 577 down */
+.sv-box  { --ax: 0; --x: 0; --y: 577; width: calc(751 * var(--u)); height: calc(744 * var(--u)); overflow: hidden; background: var(--void); }
+.sv-boxvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-call { --x: 957; --y: 1270; font-size: calc(40 * var(--u)); text-decoration: underline; text-decoration-thickness: 3.5%; text-underline-position: from-font; }
+html:not(.motion) .sv-page { position: static; height: auto; }
+html:not(.motion) .sv-sec { position: relative; top: 0; }
+/* Figma's small differences between the sections: the numbers sit 1 higher in 02 and 3 higher in
+   03 / 04 (their middles at 198 / 194), "mwelekeo." is wider, 04's box is 742 x 735 at 590 */
+.sv-sec-2 .sv-num { --y: 30.4; }
+.sv-sec-3 .sv-num, .sv-sec-4 .sv-num { --y: 26.4; }
+.sv-sec-4 .sv-box { --y: 590; width: calc(742 * var(--u)); height: calc(735 * var(--u)); }
+
+/* ---- the gallery (Figma 229:55): 1835 tall, starting at 7444 in the reference page (345 under
+   section 04). Gallery units (--gs) scale the ring and the pixel edge: 1 on desktop. ---- */
+.sv-gal {
+  position: absolute; left: 0; width: 100%;
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 7395.5 * var(--u));
+  height: calc(var(--gal-h) * var(--u));
+  --gal-h: 1835; --cta-h: 1079; --gs: 1; --gk: calc(var(--u) * var(--gs));
+  --bowl-y: 1395; --rk: 1.433;      /* the gallery's middle line (2026-11-30: moved down from Figma's 944.6 to level with the end of the design list, cofounder's pick) and size (Figma 229:55's band) */
+  --edge: 910;                      /* the black band's top edge */
+  --tlx: 0;                         /* where Figma's pixel pattern starts across (x 0) */
+}
+.sv-gal > *, .sg-skills > * { position: absolute; margin: 0; padding: 0; font-weight: 400; letter-spacing: -0.06em; line-height: normal; }
+.sv-gal > .sg-skills { display: contents; }   /* (no box: its groups sit in the gallery as before) */
+/* the gallery (2026-11-30, in place of the circular ring): the about page's (about.css .ab-ring), which is the MTM
+   site's social slider geometry: cards 284 x 355 (4:5) on a ring of radius 620 seen from inside, eye distance
+   1606, 27.5 degrees apart; its middle line at --bowl-y (frame units), --rk its scale on top of --u.
+   services.js places the cards. At Figma 229:55's band (Rectangle 49: 508.8 tall in the middle, 670.5 at the
+   edges, so 1.433 x the about page's; its middle line at 944.6), on top of the pixel transition. */
+.sg-ringclip { left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }   /* (kept inside the gallery) */
+.sg-bowl {
+  position: absolute; left: 0; width: 100%; height: 0; top: calc(var(--bowl-y) * var(--u));
+  perspective: calc(1606 * var(--u) * var(--rk)); perspective-origin: 50% 0;
+}
+.sg-card {
+  position: absolute; left: calc(50% - 142 * var(--u) * var(--rk)); top: calc(-177.5 * var(--u) * var(--rk));
+  width: calc(284 * var(--u) * var(--rk)); height: calc(355 * var(--u) * var(--rk));
+  overflow: hidden; background: var(--void);
+  backface-visibility: hidden; will-change: transform; visibility: hidden;   /* services.js shows the cards it places */
+}
+.sg-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* a 30% black over each video (2026-11-30) */
+.sg-card::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); pointer-events: none; }
+html:not(.motion) .sg-card { position: relative; display: inline-block; visibility: visible; }
+/* the black band over the ring's lower half, across the whole screen, to the gallery's end */
+.sg-black { left: 0; width: 100%; top: calc(var(--edge) * var(--u)); bottom: calc(-1 * var(--cta-h) * var(--u)); background: var(--void); }   /* on through the call to action */
+/* the pixel transition (2026-11-27, ported from the MTM site's js/checker.js): a black ground under a grid of
+   page-coloured blocks the size of Figma's (63.1 x 59.7 gallery units, 8 to its 505 wide pattern), from 15 rows above
+   the band's edge down to it; services.js places the blocks and picks them away as you scroll */
+.sg-checker { left: 0; top: 0; width: 100%; height: 0; }
+.sg-grid { position: absolute; left: 0; overflow: visible; }
+.sg-grid { color: var(--void); }
+.sg-grid rect { fill: currentColor; }   /* black; white where the lines' mask uses them (its own colour) */
+/* words: Figma's spots, centred across like every frame; they flip colour (white, difference) */
+.sg-title, .sg-head, .sg-list { --ax: 0.5; left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u)); top: calc(var(--y) * var(--u)); color: #fff; }
+.sg-title { --x: -4; --y: 443; width: calc(1513 * var(--u)); text-align: center; font-size: calc(128 * var(--u)); mix-blend-mode: difference; }
+.sg-head  { font-size: calc(64 * var(--u)); mix-blend-mode: difference; }
+/* (Figma 229:55 as updated 2026-11-30: the title 328 higher, the skills 132 higher and 7 further left) */
+.sg-h1 { --x: 196; --y: 1074; }  .sg-h2 { --x: 939; --y: 1074; }
+.sg-h3 { --x: 196; --y: 1496; }  .sg-h4 { --x: 939; --y: 1496; }
+.sg-list { list-style: none; font-size: max(12px, 24 * var(--u)); mix-blend-mode: difference; }   /* (flipping colour over the gallery, 2026-11-30) */
+.sg-l1 { --x: 385; --y: 1148; }  .sg-l2 { --x: 1125; --y: 1148; }
+.sg-l3 { --x: 385; --y: 1570; }  .sg-l4 { --x: 1127; --y: 1569; }
+html:not(.motion) .sv-gal { position: relative; top: 0; }
+/* the four skill groups (heading + list, data-cluster 1-4), 2026-11-27: with a mouse, hovering one keeps it at
+   full strength and dims the other three to 50% (services.js sets which); with no hover all are full */
+.sg-head, .sg-list { transition: opacity 0.35s ease; }
+.sv-gal.has-focus .sg-head, .sv-gal.has-focus .sg-list { opacity: 0.5; }
+.sv-gal.has-focus .is-focus { opacity: 1; }
+
+/* ---- the call to action (Figma 229:144): 1079 tall, right after the gallery, on the gallery's band. As the
+   home page's last workshops frame: the video in an 827 x 593 box at 343 / 246, "to get started." 48 px and
+   "(click me)" 207 px centred, flipping colour (line-height normal: tops 405.9 and 423.6). ---- */
+.sv-cta {
+  position: absolute; left: 0; width: 100%;
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 9230.5 * var(--u));
+  height: calc(var(--cta-h) * var(--u)); --cta-h: 1079;
+}
+.sv-cta > * {
+  --ax: 0.5; position: absolute; margin: 0;
+  left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  font-weight: 400; letter-spacing: -0.06em; line-height: normal; white-space: nowrap;
+}
+.sc-box { --x: 343; --y: 246; width: calc(827 * var(--u)); height: calc(593 * var(--u)); overflow: hidden; background: var(--void); }
+.sc-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-pre, .sc-click { --x: 0; width: calc(1512 * var(--u)); text-align: center; color: var(--platinum); mix-blend-mode: difference; text-decoration: none; }
+.sc-pre   { --y: 405.9; font-size: calc(48 * var(--u)); }
+.sc-click { --y: 423.6; font-size: calc(207 * var(--u)); }
+.sc-click:hover { text-decoration: underline; text-decoration-thickness: 3.5%; }
+html:not(.motion) .sv-cta { position: relative; top: 0; }
+/* the black section's own line elements (services.js): fixed to the screen like the page's, white and
+   flipping (difference), so they show light on the black; they start once the screen is fully black */
+.sv-gal > .lines-black {
+  position: fixed; left: 0; top: 0; width: 100%; height: var(--vh);
+  mix-blend-mode: difference; pointer-events: none; overflow: hidden;
+}
+.lines-black path { fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.45; stroke-linecap: round; }
+html:not(.motion) .lines-black { display: none; }
+
+/* without the motion script: the title as plain text, the video and its cut left out */
+html:not(.motion) .sv-video { display: none; }
+html:not(.motion) .sv-title {
+  position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+  padding: calc(150 * var(--u)) calc(20 * var(--u)) 0; font-size: calc(160 * var(--u)); font-weight: 400;
+  letter-spacing: -0.06em; line-height: 0.9;
+}
+html:not(.motion) .sv-copy, html:not(.motion) .sv-portfolio { position: static; margin: calc(40 * var(--u)) calc(20 * var(--u)); }
+
+/* phones (no Figma frame for them yet): the title fitted into the 780 wide canvas near the top
+   (services.js), the paragraph under it across the width, "portfolio" under that */
+@media (max-width: 767px) {
+  .sv-copy      { --x: 20; --y: 520; width: calc(780 * var(--u)); font-size: max(14px, 34 * var(--u)); }
+  .sv-portfolio { --x: 20; --y: 830; font-size: calc(60 * var(--u)); }
+  /* frame 2 on phones (no Figma frame yet): one column, 1760 tall; "01" and "thamani." overlap
+     as on desktop, the box spans the width */
+  .sv-sec { --sec-h: 1760; top: calc(var(--vh) + (240 + 1928 * var(--k, 0)) * var(--u) + var(--shift, 0px));
+    height: calc(var(--sec-h) * var(--u) + var(--extra, 0) * var(--lh)); }   /* 168 between, as on desktop */
+  .sv-num  { --x: 20; --y: 40; width: auto; font-size: calc(300 * var(--u)); text-align: left; }
+  .sv-name { --x: 260; --y: 200; font-size: calc(110 * var(--u)); }
+  .sv-label-value { --x: 20; --y: 330; }
+  .sv-text { --x: 20; --y: 420; width: calc(780 * var(--u)); font-size: max(14px, 34 * var(--u)); }
+  .sv-box  { --x: 0; --y: 580; width: 100%; height: calc(812 * var(--u)); }
+  .sv-sec .sv-num { --y: 40; }                                       /* same in every section on phones */
+  .sv-sec .sv-box { --y: 580; width: 100%; height: calc(812 * var(--u)); }
+  /* (2026-11-29) the longer lists of 03 (5 lines) and 04 (4 lines) push "book a discovery call" down a
+     line for each line beyond two, so it keeps 01 / 02's distance under the list; those sections grow by
+     as much and everything after them moves down, keeping the gaps between sections (--lh = one list
+     line: Arial's normal line height, 1.149, of the list's size) */
+  .sv-page { --lh: calc(1.149 * max(14px, 30 * var(--u))); }
+  .sv-sec-3 { --extra: 3; }
+  .sv-sec-4 { --extra: 2; --shift: calc(3 * var(--lh)); }
+  .sv-sec .sv-call { top: calc(1640 * var(--u) + var(--extra, 0) * var(--lh)); }
+  /* the gallery on phones (no Figma frame yet): 345 under section 04, the ring at 0.52 of its size
+     round 410 / 430, the black band from its edge, the title and the four lists in one column */
+  .sv-gal { top: calc(var(--vh) + 8129 * var(--u) + 5 * var(--lh)); --gal-h: 1650; --gs: 0.52; --bowl-y: 835; --rk: 0.95;
+    --edge: 527.8; --tlx: 16.6; }
+  .sg-title { --x: 0; --y: 560; width: calc(820 * var(--u)); font-size: calc(96 * var(--u)); }
+  .sg-head  { font-size: calc(64 * var(--u)); }
+  /* 2026-11-29: the four headings one under the other, centred under the centred title from 860; a tap on
+     a heading opens its list under it (services.js sets the height; the items stay one under the other)
+     and pushes the headings below it down. The gallery is 1650 tall here (was 2300 while every list showed). */
+  .sv-gal > .sg-skills { display: flex; flex-direction: column; align-items: center; position: absolute;
+    left: 0; width: 100%; top: calc(860 * var(--u)); }
+  .sg-skills > .sg-head, .sg-skills > .sg-list { position: static; width: calc(820 * var(--u)); text-align: center; }
+  .sg-head { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sg-head:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+  .sg-list { height: 0; overflow: hidden; visibility: hidden; opacity: 0;
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), margin 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0s linear 0.4s; }
+  .sg-list.is-open { visibility: visible; opacity: 1; margin-bottom: calc(20 * var(--u));
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), margin 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease 0.1s, visibility 0s; }
+  .sg-list { font-size: max(14px, 30 * var(--u)); }
+  /* the call to action on phones: as on the home page's phone layout */
+  .sv-gal { --cta-h: 982; }
+  .sv-cta { top: calc(var(--vh) + 9779 * var(--u) + 5 * var(--lh)); --cta-h: 982; }   /* the gallery's top + 1650 */
+  .sc-box { --x: 20; --y: 214; width: calc(780 * var(--u)); height: calc(560 * var(--u)); }
+  .sc-pre, .sc-click { width: calc(820 * var(--u)); }
+  .sc-pre   { --y: 380; }
+  .sc-click { --y: 425; font-size: calc(150 * var(--u)); }
+  .sv-label-disc { --x: 20; --y: 1450; }
+  .sv-list { --x: 20; --y: 1490; width: calc(780 * var(--u)); font-size: max(14px, 30 * var(--u)); }
+  .sv-call { --x: 20; --y: 1640; font-size: calc(60 * var(--u)); }
+}

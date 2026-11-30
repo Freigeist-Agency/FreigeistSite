@@ -140,11 +140,12 @@ if (canvas) {
     const lift = Math.asin(Math.max(-0.95, Math.min(0.95, (cy - targetY) / r)));
     return [cPhi, Math.max(-TILT, Math.min(TILT, cTheta - lift))];
   };
-  // --- The info lines follow the chosen location (placeholders until the real details) ---
+  // --- The info lines follow the chosen location (2026-11-30: no addresses; business hours 9:00-16:00 in
+  // each place's time zone, cet for remote) ---
   const INFO = {
-    remote: { address: 'remote address', hours: 'remote opening hours', mail: 'sema@freigeist.agency' },
-    nbo: { address: 'nairobi address', hours: 'nairobi opening hours', mail: 'sema@freigeist.agency' },
-    cgn: { address: 'cologne address', hours: 'cologne opening hours', mail: 'sema@freigeist.agency' },
+    remote: { hours: '9:00-16:00 cet', mail: 'sema@freigeist.agency' },
+    nbo: { hours: '9:00-16:00 eat', mail: 'sema@freigeist.agency' },
+    cgn: { hours: '9:00-16:00 cet', mail: 'sema@freigeist.agency' },
   };
   const info = document.querySelector('.loc-info');
   let swapTimer;
@@ -152,7 +153,6 @@ if (canvas) {
     if (!info) return;
     const d = INFO[key];
     const fill = () => {
-      info.querySelector('.li-address').textContent = d.address;
       info.querySelector('.li-hours').textContent = d.hours;
       const mail = info.querySelector('.li-mail');
       mail.textContent = d.mail;
