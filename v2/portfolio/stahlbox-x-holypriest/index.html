@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>stahlbox x holypriest · freigeist agency</title>
+  <link rel="icon" href="../../../images/favicon.png">
+  <link rel="stylesheet" href="../../v2.css">
+  <link rel="stylesheet" href="../../fred.css">
+  <link rel="stylesheet" href="../case-study.css">
+</head>
+<body data-page="work" class="case-study">
+  <!-- the loader, as on the home page but without the counter (2026-11-30): the blurred icon brightens, then
+       lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
+  <div class="loader" aria-hidden="true">
+    <img class="loader-icon" src="../../img/loader-icon.svg" alt="" width="1434" height="1434">
+    <img class="loader-word" src="../../img/loader-wordmark.svg" alt="" width="104" height="20">
+  </div>
+  <!-- A project case study (2026-11-30, the template: Figma 244:130 "Project case study template"). Copy this
+       folder for every project and change the words, the video and the gallery's images; the layout and
+       behaviour live in ../case-study.css and ../case-study.js. Navbar, menu, footer and lines as on every v2 page. -->
+  <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
+       page down to make room. While open, scrolling moves the page previews in an endless
+       loop. Preview images and page addresses are placeholders until the real ones arrive. -->
+  <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
+       "de" leads to the German version once it exists. -->
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
+  <nav class="menu" id="site-menu" aria-label="menu" inert>
+    <p class="m-loc">remote<br>nbo<br>cgn</p>
+    <a class="m-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <p class="m-social"><a>instagram.</a><br><a>linkedin.</a><br><a>x.</a></p>
+    <div class="m-slider" aria-label="pages"></div>
+    <p class="m-name" aria-live="polite">home</p>
+    <p class="m-word" aria-hidden="true">menu.</p>
+    <button class="m-exit" type="button">exit.</button>
+  </nav>
+
+  <main class="stage">
+    <!-- the brand guidelines' line elements, as on every v2 page (shared-lines.js) -->
+    <svg class="lines" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+    <!-- The case study, in sections one under the other (so its texts can be any length); case-study.js scrolls
+         the pieces inside them up like a normal page. Figma 244:130 spots in the comments of case-study.css. -->
+    <div class="cs-page">
+      <!-- the project's name over its video (2026-12-01: made from the juma kaffee template; the video and category are the
+           portfolio's own for this project; the services, story, numbers and gallery below are still the template's placeholders) -->
+      <section class="cs-sec cs-top" aria-label="stahlbox x holypriest">
+        <div class="cs-hero" aria-hidden="true"><video muted loop playsinline preload="metadata" poster="../../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_poster.0000000.jpg"><source src="../../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_webm.webm" type="video/webm"><source src="../../../videos/STAHLBOX-HOLYPREIST---NO-TEXT_mp4.mp4" type="video/mp4"></video></div>
+        <h1 class="cs-title">stahlbox x <br>holypriest.</h1>   <!-- (2026-12-01: too long for one line, so two; the second runs over the video) -->
+        <p class="cs-cat">events &amp; music.</p>
+      </section>
+      <!-- what we did, and the opening line -->
+      <section class="cs-sec cs-intro">
+        <p class="cs-services">brand strategy.<br>brand design.<br>webdevelopment.</p>
+        <h2 class="cs-anecdote">a little anecdote to start</h2>
+      </section>
+      <!-- the story (TODO(content): the real text; any length, any number of paragraphs) -->
+      <section class="cs-sec cs-text">
+        <p>this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did</p>
+        <p>this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did this is a text about the project and everything we did</p>
+      </section>
+      <!-- the numbers (TODO(content), or leave the section out) -->
+      <section class="cs-sec cs-stats-sec">
+        <p class="cs-stats">statistics if applicable</p>
+      </section>
+      <!-- the gallery (Figma's grey band): the about page's curved gallery, standing still; with a mouse the
+           pointer turns into "click for more." over it, and a click turns it on by one image (a tap on phones).
+           TODO(content): one image per card: put an <img> into each data-image-slot (it fills the card). -->
+      <section class="cs-sec cs-gal" aria-label="gallery">
+        <div class="cs-gal-hit" aria-hidden="true"></div>
+        <div class="cs-bowl" aria-hidden="true">
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 1</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 2</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 3</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 4</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 5</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 6</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 7</span></div></div>
+          <div class="cs-card"><div class="cs-card-media" data-image-slot><span class="cs-card-ph">image 8</span></div></div>
+        </div>
+        <button class="cs-more" type="button">click for more.</button>
+      </section>
+      <section class="cs-sec cs-end">
+        <a class="cs-portfolio" href="../">portfolio</a>
+      </section>
+    </div>
+
+    <!-- Figma frame 49:163: the hero's rock video again, filling the screen. After the
+         locations so it rises over the globe. Loads only when it is about to show. -->
+    <!-- Figma 49:208 (footer): the platinum page the video shrinks onto; rises with the video -->
+    <div class="end-bg" aria-hidden="true"></div>
+    <!-- the footer video: the home page's own (the hero's rock video), rising over the page's end -->
+    <video class="end-video" muted loop playsinline preload="none"
+           poster="../../../videos/mzuka-hero-poster.jpg" aria-hidden="true">
+      <source src="../../../videos/mzuka-hero.webm" type="video/webm">
+      <source src="../../../videos/mzuka-hero.mp4" type="video/mp4">
+    </video>
+
+    <!-- Figma 49:294: the name across the shrunken video. After the video so its colour flip
+         turns it light over the picture and black on the platinum page. -->
+    <p class="foot-word">freigeistagency™</p>
+    <!-- Figma 49:282, the final footer: the email above, three link columns below.
+         Link addresses (other than the email) added later. -->
+    <a class="foot-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <nav class="foot-col foot-col-1" aria-label="site"><a href="../../services/">services.</a><a href="../">portfolio.</a><a href="../../about/">about.</a></nav>
+    <nav class="foot-col foot-col-2" aria-label="legal"><a>terms &amp; conditions.</a><a>privacy policy.</a><a>imprint.</a></nav>
+    <nav class="foot-col foot-col-3" aria-label="social"><a>instagram.</a><a>linkedin.</a><a>x.</a></nav>
+
+    <!-- the navbar's left element (Figma 63:394), already in its nav shape on this page -->
+    <svg class="logo-block" viewBox="0 0 491 50" preserveAspectRatio="none" role="img" aria-label="freigeist"><a href="../../"><path fill="#fff" d="M491 50H62.6738L60.5615 28.0742L60.5254 27.6943L60.249 27.4365L50.6318 18.4453L50.1553 18L49.4854 18.1631L27.4043 23.5283L26.8457 23.6641L26.5068 24.2354L11.2227 50H0V0H491V50ZM58.6934 28.5869C58.7739 30.6143 59.1595 40.3198 59.5439 50H17.9385L28.7334 26.0488C29.9322 25.743 48.3271 21.0498 49.4717 20.7578C50.3781 21.5273 58.1634 28.137 58.6934 28.5869ZM48.1455 43.7949L55.5469 40.8955V35.376L48.1455 43.7949ZM32.8896 38.6484L44.6562 43.418L34.8105 31.9072L32.8896 38.6484Z"/></a></svg>
+  </main>
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script src="../../../js/vendor/gsap/3.15.0/gsap.min.js"></script>
+  <script src="../../../js/vendor/gsap/3.15.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="../../shared-lines.js"></script>
+  <script src="../../shared-reveal.js"></script>
+  <script src="../../shared-logo.js"></script>
+  <script src="../case-study.js"></script>
+  <script src="../../menu.js"></script>
+  <script src="../../loader.js"></script>
+  <script src="../../fred.js"></script>
+</body>
+</html>

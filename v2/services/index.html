@@ -15,6 +15,7 @@
        lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
   <div class="loader" aria-hidden="true">
     <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+    <img class="loader-word" src="../img/loader-wordmark.svg" alt="" width="104" height="20">
   </div>
   <!-- The services page (2026-11-27), built from the mzuka Figma frames one screen at a time.
        The navbar, menu, footer and line elements are the home page's own (v2.css, menu.js,
@@ -24,7 +25,6 @@
        loop. Preview images and page addresses are placeholders until the real ones arrive. -->
   <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
        "de" leads to the German version once it exists. -->
-  <a class="nav-de" lang="de" hreflang="de">de</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
   <nav class="menu" id="site-menu" aria-label="menu" inert>
     <p class="m-loc">remote<br>nbo<br>cgn</p>
@@ -129,7 +129,7 @@
             <div class="sg-card"><video muted loop playsinline preload="metadata" poster="../../videos/execution_video_poster.0000000.jpg"><source src="../../videos/execution_video_webm.webm" type="video/webm"><source src="../../videos/execution_video_mp4.mp4" type="video/mp4"></video></div>
           </div>
         </div>
-        <h2 class="sg-title">our library of<br>individual skills.</h2>
+        <h2 class="sg-title" aria-label="our library of individual skills."><span class="ws-mask" aria-hidden="true"><span class="ws-in">our library of</span></span><span class="ws-mask" aria-hidden="true"><span class="ws-in">individual skills.</span></span></h2>
         <!-- the four skill groups; on phones (2026-11-29) a centred column where a tap on a heading opens its list
              under it (services.js); elsewhere the wrapper is not a box and the groups keep their Figma places -->
         <div class="sg-skills">
@@ -189,6 +189,7 @@
   <script src="../shared-logo.js"></script>
   <script src="services.js"></script>
   <script src="../menu.js"></script>
+  <script src="../contact.js"></script>
   <script src="../loader.js"></script>
   <script src="../fred.js"></script>
 </body>

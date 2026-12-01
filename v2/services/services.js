@@ -43,7 +43,15 @@
   const cta = document.querySelector('.sv-cta');
   const ctaVid = cta ? cta.querySelector('video') : null;
   const gal = document.querySelector('.sv-gal');
-  let tl, endPlay, svPlay, galPlay, ctaPlay, boxPlays = [];
+  let tl, endPlay, svPlay, galPlay, ctaPlay, titleTrig, boxPlays = [];
+  // "our library of individual skills." (2026-12-01): its lines rise out of their masks as it comes up the screen,
+  // as "our. scope." on the home page (0.9 s power4.out, 0.2 s apart; back out faster going up)
+  const titleLines = [...document.querySelectorAll('.sg-title .ws-in')];
+  const titleIn = gsap.timeline({ paused: true });
+  if (titleLines.length) {
+    gsap.set(titleLines, { yPercent: 105 });
+    titleIn.fromTo(titleLines, { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.2 });
+  }
 
   // ---- The gallery (2026-11-30, in place of the circular ring): the about page's (../about/about.js), which is
   // the MTM site's social slider geometry (mtm-coiffure js/radial-slider.js), turned by the scroll. A card u steps
@@ -337,6 +345,13 @@
       }
     }
 
+    // the title plays in once its top is 85% of the way up the screen (it moves at scroll speed until the page stops)
+    const gTitle = gal && gal.querySelector('.sg-title');
+    if (titleTrig) titleTrig.kill();
+    if (gTitle && titleLines.length) {
+      const at = Math.max(0, Math.min(dPage, gal.offsetTop + gTitle.offsetTop - 0.85 * vh));
+      titleTrig = ScrollTrigger.create({ start: at, onEnter: () => titleIn.timeScale(1).play(), onLeaveBack: () => titleIn.timeScale(1.8).reverse() });
+    }
     if (logo) logo.attach(tl, { u, vh, oy: Math.max(0, (vh - 982 * u) / 2) });
     if (window.v2RevealLines) window.v2RevealLines(tl, { vh });
     // frame 1's video plays while it shows; the closing video from when it starts rising in
