@@ -15,6 +15,7 @@
        loader.js runs it; if the script never runs, CSS hides it after a few seconds. -->
   <div class="loader" aria-hidden="true">
     <img class="loader-icon" src="img/loader-icon.svg" alt="" width="1434" height="1434">
+    <img class="loader-word" src="img/loader-wordmark.svg" alt="" width="104" height="20">
     <p class="loader-count">0</p>
   </div>
   <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
@@ -22,7 +23,6 @@
        loop. Preview images and page addresses are placeholders until the real ones arrive. -->
   <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
        "de" leads to the German version once it exists. -->
-  <a class="nav-de" lang="de" hreflang="de">de</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
   <nav class="menu" id="site-menu" aria-label="menu" inert>
     <p class="m-loc">remote<br>nbo<br>cgn</p>
@@ -74,8 +74,6 @@
       </ul>
     </section>
 
-    <!-- frame 24. The link address will be added later. -->
-    <a class="portfolio" href="portfolio/">portfolio</a>
 
     <!-- Figma frame 137:163 -->
     <!-- Figma frames 138:215 and 140:364, featured projects. Before "featured work." in the page
@@ -84,33 +82,30 @@
          site, and blaustrand's video from the live site (Scene-7); juma kaffee added first (2026-11-22,
          live-site video Scene-1). Link addresses added later. -->
     <div class="work">
-      <a class="proj proj-1" style="--i: 0" aria-label="juma kaffee project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Scene-1_poster.0000000.jpg"><source src="../videos/Scene-1_webm.webm" type="video/webm"><source src="../videos/Scene-1_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-1" style="--i: 0" href="portfolio/juma-kaffee/" aria-label="juma kaffee project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Scene-1_poster.0000000.jpg"><source src="../videos/Scene-1_webm.webm" type="video/webm"><source src="../videos/Scene-1_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 0">juma kaffee.</p>
       <p class="proj-tags" style="--i: 0">retail &amp;<br>ecommerce.</p>
 
-      <a class="proj proj-2" style="--i: 1" aria-label="motus intimi project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_poster.0000000.jpg"><source src="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_webm.webm" type="video/webm"><source src="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-2" style="--i: 1" href="portfolio/motus-intimi/" aria-label="motus intimi project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_poster.0000000.jpg"><source src="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_webm.webm" type="video/webm"><source src="../videos/MOTUS-INTIMI-RENDER---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 1">motus intimi.</p>
       <p class="proj-tags" style="--i: 1">events &amp;<br>music.</p>
 
-      <a class="proj proj-3" style="--i: 2" aria-label="stahlbox x holypriest project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_poster.0000000.jpg"><source src="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_webm.webm" type="video/webm"><source src="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-3" style="--i: 2" href="portfolio/stahlbox-x-holypriest/" aria-label="stahlbox x holypriest project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_poster.0000000.jpg"><source src="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_webm.webm" type="video/webm"><source src="../videos/STAHLBOX-HOLYPREIST---NO-TEXT_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 2">stahlbox x holypriest.</p>
       <p class="proj-tags" style="--i: 2">events &amp;<br>music.</p>
 
-      <a class="proj proj-4" style="--i: 3" aria-label="blaustrand project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Scene-7_poster.0000000.jpg"><source src="../videos/Scene-7_webm.webm" type="video/webm"><source src="../videos/Scene-7_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-4" style="--i: 3" href="portfolio/blaustrand/" aria-label="blaustrand project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Scene-7_poster.0000000.jpg"><source src="../videos/Scene-7_webm.webm" type="video/webm"><source src="../videos/Scene-7_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 3">blaustrand.</p>
       <p class="proj-tags" style="--i: 3">events &amp;<br>music.</p>
 
-      <a class="proj proj-5" style="--i: 4" aria-label="joline meens project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_poster.0000000.jpg"><source src="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_webm.webm" type="video/webm"><source src="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-5" style="--i: 4" href="portfolio/joline-meens/" aria-label="joline meens project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_poster.0000000.jpg"><source src="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_webm.webm" type="video/webm"><source src="../videos/efce1605-2cd0-4a55-81d3-e1c0b08e429b_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 4">joline meens.</p>
       <p class="proj-tags" style="--i: 4">finance &amp;<br>insurance.</p>
 
-      <a class="proj proj-6" style="--i: 5" aria-label="vitali koch project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Sequenz-01_1_poster.0000000.jpg"><source src="../videos/Sequenz-01_1_webm.webm" type="video/webm"><source src="../videos/Sequenz-01_1_mp4.mp4" type="video/mp4"></video></a>
+      <a class="proj proj-6" style="--i: 5" href="portfolio/vitali-koch/" aria-label="vitali koch project"><video class="proj-video" muted loop playsinline preload="metadata" poster="../videos/Sequenz-01_1_poster.0000000.jpg"><source src="../videos/Sequenz-01_1_webm.webm" type="video/webm"><source src="../videos/Sequenz-01_1_mp4.mp4" type="video/mp4"></video></a>
       <p class="proj-name" style="--i: 5">vitali koch.</p>
       <p class="proj-tags" style="--i: 5">finance &amp;<br>insurance.</p>
     </div>
-    <!-- Figma 208:6: "show more" under the last project; adds the next three from the project
-         list in v2.js (MORE_PROJECTS). Hidden once the list is used up. -->
-    <button class="show-more" type="button">show more</button>
 
     <!-- an endless carousel: v2.js repeats the copy to fill the screen and moves it left to right -->
     <h2 class="featured" aria-label="featured work.">
@@ -261,8 +256,10 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
   <script src="shared-lines.js"></script>
   <script src="shared-reveal.js"></script>
+  <script src="shared-grid.js"></script>
   <script src="v2.js"></script>
   <script src="menu.js"></script>
+  <script src="contact.js"></script>
   <script src="loader.js"></script>
   <!-- FRED, the ghost cursor (from the live homepage), always the inverse of what is under it -->
   <script src="fred.js"></script>

@@ -70,7 +70,7 @@
   }
   const track = document.querySelector('.featured-track');
   const firstCopy = track.querySelector('.featured-copy');
-  let tl, stLineTriggers = [], marquee, logoRun, logoPlay, skillTriggers = [], wsLive, ctaPlay, endPlay, stPlay, osPlay, wsPlay, projPlays = [];
+  let tl, stLineTriggers = [], marquee, logoRun, logoPlay, logosAway, skillTriggers = [], wsLive, ctaPlay, endPlay, stPlay, osPlay, wsPlay, projPlays = [];
   const stVid = document.querySelector('.st-vid');
   const ctaVideo = document.querySelector('.cta-video video');
   const endVideo = document.querySelector('.end-video');
@@ -224,10 +224,15 @@
     tl.time(now);
   }
 
+  // (2026-12-01: the home page's "portfolio" link and "show more" were removed; the code skips them when they
+  // are missing, so either can come back by putting it into index.html again)
+  const pf0 = document.querySelector('.portfolio');
+  const pfT = pf0 || { y: 0 };                                         // (an empty stand-in when it is gone)
   function build() {
     if (tl) { tl.scrollTrigger.kill(); tl.kill(); }
     readProjects();
-    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, '.portfolio', '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.st-help', '.st-big', '.st-video', '.st-copy', '.st-services', '.stat', '.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap', '.cta-video', '.cta-sub', '.cta-click', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
+    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, ...(pf0 ? [pf0] : []), '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.st-help', '.st-big', '.st-video', '.st-copy', '.st-services', '.stat', '.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap', '.cta-video', '.cta-sub', '.cta-click', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
+    gsap.set([...projs, ...names, ...tags], { clearProps: 'transform,clipPath,opacity' });   // (the project grid sets these)
     gsap.set('.end-video', { clearProps: 'width,height,left,top' });   // the footer shrink sets these
     gsap.set('.os-shade', { clearProps: 'opacity' });                  // our. scope. darkening
     gsap.set('.os-video', { clearProps: 'width,height,transform' });             // ... and its fill
@@ -283,8 +288,8 @@
     // (2026-11-20). It starts with half the gap to "portfolio"'s bottom and still lands on its
     // spot a little earlier, at the same speed. Measured from the layout (no transforms).
     let featStart = d5, featDur = d5;
-    if (small) {
-      const pf = document.querySelector('.portfolio'), fe = document.querySelector('.featured');
+    if (small && pf0) {
+      const pf = pf0, fe = document.querySelector('.featured');
       const pBottom = pf.offsetTop + pf.offsetHeight;
       const fGlyphTop = fe.offsetTop + (0.8465 - 0.716) * parseFloat(getComputedStyle(fe).fontSize);
       const gap0 = fGlyphTop + d5 - pBottom;
@@ -306,9 +311,19 @@
     // through the projects (Figma 140:364): each step, the card in focus folds into the nearest
     // strip above, the first strip below opens into the card, and every other strip moves up
     // one place. One card height of scroll per project.
-    const P = small ? PROJ.small : PROJ.big;
-    const dP = P.h * u;
-    const sP = s6 + d6 + hold;
+    // 2026-12-01: the projects are the live home page's two-column grid (../shared-grid.js) instead of
+    // the card folding into strips: the grid keeps rising at scroll speed after its arrival, under the
+    // pinned "featured work.", and each video opens as it comes up the screen. The first left card's top
+    // arrives where the big card used to (168).
+    const Wg = document.querySelector('.stage').clientWidth;
+    const grid = window.v2Grid ? window.v2Grid(document.querySelector('.work'), { cards: projs, names, tags }) : null;
+    const G = grid.layout({ W: Wg, small, u, top: oy + 168 * u - (small ? 0 : 0.1 * Wg) });
+    const showMore = document.querySelector('.show-more');
+    if (showMore && showMore.parentNode !== document.querySelector('.work')) document.querySelector('.work').appendChild(showMore);
+    const moreGap = 60 * u;
+    if (showMore) { showMore.style.left = '50%'; showMore.style.top = (G.bottom + moreGap) + 'px'; }
+    const gridEnd = G.bottom + (showMore && moreLeft() > 0 ? moreGap + showMore.offsetHeight : 0);
+    const sP = s6 + d6;                                                // the grid moves on without a pause
     const steps = projs.length - 1;
     // last project -> statement (Figma 102:6), all at scroll speed:
     // 1. the cards (and labels) slide up and away under "featured work.", which stays pinned;
@@ -316,8 +331,8 @@
     // 3. the statement rises in from below to its spots, "(we help you to)" (114) first. It
     //    starts once the last card's bottom edge passes the middle of the screen, so it
     //    overlaps steps 1 and 2 (the moment picked from a screenshot, 2026-11-20).
-    const sOut = sP + steps * (dP + hold);
-    const dOut = oy + Math.max(P.y + P.h, 720) * u + 10 * u;       // lowest card / label off the top
+    const sOut = sP;
+    const dOut = gridEnd + 10 * u;                                   // the grid's bottom (and "show more") off the top
     const sFeat = sOut + dOut;
     const dFeat = (287 + 10) * u;
     // "our. scope." (Figma 145:464 -> 152:537, 2026-11-22), between the projects and the statement:
@@ -341,7 +356,7 @@
     const hasOS = !!(osVid && document.querySelector('.os-letters'));
     const osBottom = vh;                                             // everything is full screen
     const osZoom = hasOS ? osMaskLayout(Wos, vh, u, small) : { p: 0, draw() {} };
-    const sOS = sOut + Math.max(0, oy + (P.y + P.h) * u - vh / 2);  // card bottom at mid-screen
+    const sOS = sOut + Math.max(0, gridEnd - vh / 2);               // the grid's bottom at mid-screen
     const dOS = hasOS ? vh + 10 * u : 0;
     const sAB = hasOS ? Math.max(sOS + dOS, sFeat + dFeat) + hold : sOS;          // Figma 145:464, then the zoom
     const dAB = hasOS ? 1400 * u : 0;
@@ -502,7 +517,9 @@
     // scroll position of each frame (the middle of its pause); p1..p6 = that project in focus
     const frames = { 12: 0, 23: d1 + hold / 2, 35: s3 - hold / 2, 24: s4 - hold / 2,
       shrink: s5 - hold / 2, featured: s6 - hold / 2 };
-    for (let k = 0; k <= steps; k++) frames['p' + (k + 1)] = sP - hold / 2 + k * (dP + hold);
+    // (each project's frame: its card's top 30% down the screen; the grid's y is d6 - (scroll - s6) from s6 on)
+    const cardAt = (it, screenY) => s6 + d6 + it.top - screenY;     // the scroll at which a card's top is at screenY
+    G.items.forEach((it, k) => { frames['p' + (k + 1)] = Math.max(s6, cardAt(it, 0.3 * vh)); });
     frames.project = frames.p1;
     frames.scope = sAB - hold / 2;               // Figma 145:464, the FREIGEIST mask
     frames.scopeZoom = sAB + 0.5 * dAB;         // halfway into the zoom (Figma 210:66 or so)
@@ -529,10 +546,8 @@
     // when it hands the block back, in case the page has moved meanwhile)
     window.V2 = { frames, redrawLogo: () => { lastLogoT = -1; drawLogo(); } };
 
-    // starting places: project 1 in focus with its labels, the rest as strips below
-    projs.forEach((el, j) => gsap.set(el, projState(j, P, u)));
-    gsap.set([...names, ...tags], { opacity: 0 });
-    gsap.set([names[0], tags[0]], { opacity: 1 });
+    // starting places: every video closed (the timeline opens them)
+    G.items.forEach((it, k) => grid.apply(k, 0));
 
     tl = gsap.timeline({
       defaults: { ease: 'none' },
@@ -558,7 +573,7 @@
       .to('.wm-frei', { x: 146 * u, duration: d2 }, s2)
       // 35 -> 24: "we" keeps rising, "portfolio" rises in from below
       .to(we, { y: -(d2 + d3), duration: d3 }, s3)
-      .fromTo('.portfolio', { y: pStart }, { y: 0, duration: d3 }, s3);
+      .fromTo(pfT, { y: pStart }, { y: 0, duration: d3 }, s3);
 
     // The wordmark leftovers keep their 23 -> 35 speed and direction until each one's far
     // edge is off screen. Widths are measured here (build time, not per frame), so a minimum
@@ -578,34 +593,27 @@
       // featured work enters; everything above it moves up at its own speed and leaves (parallax)
       .fromTo('.featured', { y: featStart }, { y: 0, duration: featDur }, s5)
       .to(we, { y: -(d2 + d3) - rText * d5, duration: d5 }, s5)
-      .to('.portfolio', { y: -rText * d5, duration: d5 }, s5)
+      .to(pfT, { y: -rText * d5, duration: d5 }, s5)
       .to('.bg-video', { y: -rVideo * d5, duration: d5 }, s5)
       // featured -> first project (the whole group of projects rises as one)
       .fromTo('.work', { y: d6 }, { y: 0, duration: d6 }, s6)
       .to('.featured', { y: featUp, duration: d6 }, s6)
       .to(we, { y: -(d2 + d3) - rText * d5 - textUp, duration: d6 }, s6)
-      .to('.portfolio', { y: -rText * d5 - textUp, duration: d6 }, s6)
+      .to(pfT, { y: -rText * d5 - textUp, duration: d6 }, s6)
       .to('.bg-video', { y: -rVideo * d5 - videoUp, duration: d6 }, s6);
 
     // project k -> k+1: every project moves one place up; the labels cross-fade (old out in
     // the first 40% of the step, new in during the last 40%, so they never overlap)
-    for (let k = 0; k < steps; k++) {
-      const at = sP + k * (dP + hold);
-      // immediateRender only on the first step, or later steps' starting places would be
-      // applied at build time and overwrite where the projects start
-      projs.forEach((el, j) => tl.fromTo(el, projState(j - k, P, u),
-        { ...projState(j - k - 1, P, u), duration: dP, immediateRender: k === 0 }, at));
-      tl.to([names[k], tags[k]], { opacity: 0, duration: dP * 0.4 }, at)
-        .to([names[k + 1], tags[k + 1]], { opacity: 1, duration: dP * 0.4 }, at + dP * 0.6);
-    }
-    // "show more" (Figma 208:6): appears as the last project settles into focus, goes as the
-    // projects leave; not at all once the project list is used up
-    gsap.set('.show-more', { autoAlpha: 0 });
-    if (moreLeft() > 0) {
-      const lastIn = steps > 0 ? sP + (steps - 1) * (dP + hold) + dP : sP;
-      tl.fromTo('.show-more', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 * dP, immediateRender: false }, lastIn - 0.3 * dP)
-        .to('.show-more', { autoAlpha: 0, duration: 0.3 * dP }, sP + steps * (dP + hold));
-    }
+    // 2026-12-01 (the live site's reveal): each video opens over its own stretch of scroll, from 25% to 78% of
+    // the way from its top entering the bottom of the screen until it is past the top, eased sine.inOut
+    const spanG = grid.span(vh);
+    G.items.forEach((it, k) => {
+      const st = { p: 0 };
+      tl.fromTo(st, { p: 0 }, { p: 1, duration: spanG.length, ease: 'sine.inOut', immediateRender: false,
+        onUpdate: () => grid.apply(k, st.p) }, cardAt(it, vh) + spanG.from);
+    });
+    // "show more" (Figma 208:6): under the grid, moving with it; not at all once the project list is used up
+    if (showMore) gsap.set(showMore, { autoAlpha: moreLeft() > 0 ? 1 : 0 });
     // last project -> statement. Each statement piece moves on its own (not inside one moving
     // box), so the paragraph's colour flip still sees the white page and the video under it.
     tl.to('.work', { y: -dOut, duration: dOut }, sOut)
@@ -704,6 +712,12 @@
         const dx = (parseFloat(cs.getPropertyValue('--up-x')) || 0) * u, dy = (parseFloat(cs.getPropertyValue('--up-y')) || 0) * u;
         tl.fromTo(sel, { x: 0, y: 0 }, { x: dx, y: dy, duration: dUp, ease: 'sine.inOut', immediateRender: false }, sUp);
       });
+      // (2026-12-01, Figma 210:106 updated: no logo row in this frame, and the lists open where it runs; phones
+      // keep it under their own layout)
+      // (a class, not a tween: the section's played intro sets the row's opacity itself; v2.css hides it on
+      // tablets and computers only)
+      if (logosAway) logosAway.kill();
+      logosAway = ScrollTrigger.create({ start: sUp, toggleClass: { targets: '.os-logos', className: 'is-away' } });
       // the skills pop in (played, as the words above) and take clicks only while they show
       // the skills pop in going down (from sSkills, while "our. scope." is still moving up) and leave
       // going back up from sSkillsOut, before "our. scope." moves down; while they show (and only then)
@@ -796,9 +810,10 @@
     });
     projPlays.forEach((p) => p.kill());
     // (placeholder cards from "show more" have no video yet and are skipped)
-    projPlays = projs.map((card, j) => [card.querySelector('.proj-video'), j]).filter(([v]) => v).map(([v, j]) => ScrollTrigger.create({
-      start: j === 0 ? s6 - 200 * u : sP + (j - 1) * (dP + hold),
-      end: j === steps ? sOut + dOut : sP + j * (dP + hold) + dP,
+    // each project's video plays while its card is on screen
+    projPlays = G.items.map((it) => [it.el.querySelector('.proj-video'), it]).filter(([v]) => v).map(([v, it]) => ScrollTrigger.create({
+      start: cardAt(it, vh),
+      end: cardAt(it, -(it.h + G.labelH)),
       onToggle: (self) => (self.isActive ? v.play().catch(() => {}) : v.pause()),
     }));
     // the closing hero video plays only from the moment it starts rising into view

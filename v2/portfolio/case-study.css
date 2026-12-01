@@ -121,3 +121,6 @@ html.cs-in-gal .fred { opacity: 0 !important; }        /* FRED steps aside for t
 /* without the script: a plain page (the gallery's cards in a row) */
 html:not(.motion) .cs-page { position: static; }
 html:not(.motion) .cs-card { position: relative; display: inline-block; visibility: visible; }
+
+/* (2026-12-01) a line break only for wider screens: a name that fits one line on phones (joline meens) */
+@media (max-width: 767px) { .cs-br-wide { display: none; } }
