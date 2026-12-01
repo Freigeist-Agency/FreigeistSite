@@ -15,6 +15,7 @@
        lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
   <div class="loader" aria-hidden="true">
     <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+    <img class="loader-word" src="../img/loader-wordmark.svg" alt="" width="104" height="20">
   </div>
   <!-- The about page (2026-11-29), built from the mzuka Figma frames one at a time (frame 1: 236:15).
        The navbar, menu, footer and line elements are the home page's own (v2.css, menu.js,
@@ -24,7 +25,6 @@
        loop. Preview images and page addresses are placeholders until the real ones arrive. -->
   <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
        "de" leads to the German version once it exists. -->
-  <a class="nav-de" lang="de" hreflang="de">de</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
   <nav class="menu" id="site-menu" aria-label="menu" inert>
     <p class="m-loc">remote<br>nbo<br>cgn</p>
@@ -185,6 +185,7 @@
   <script src="../shared-logo.js"></script>
   <script src="about.js"></script>
   <script src="../menu.js"></script>
+  <script src="../contact.js"></script>
   <script src="../loader.js"></script>
   <script src="../fred.js"></script>
 </body>

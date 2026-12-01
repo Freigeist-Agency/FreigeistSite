@@ -1,23 +1,19 @@
-/* The portfolio page (2026-11-30, Figma 244:108). The cards, strips and labels are the home page's featured
-   projects (v2.css .proj / .proj-name / .proj-tags); this file has only what differs here: the black page,
-   Figma 244:108's spots, white labels that flip colour, no footer. */
+/* The portfolio page (2026-11-30, Figma 244:108; 2026-12-01: the live home page's project grid). This file has only
+   what differs from ../v2.css and ../shared-grid.js: the black page, white labels, no footer. */
 
 /* (2026-11-30: the logo block starts as the home page's hero block and turns into the navbar on scroll: ../shared-logo.js) */
 /* the page is black (Figma 244:108) */
 html:has(body[data-page="work"]) { background: var(--void); }
 body[data-page="work"] .stage { background: var(--void); }
 
-.pf-work { position: absolute; inset: 0; }
-/* Figma 244:108: the card 1105 x 642 at 206 / 173 (5 lower than on the home page); the name and tags 10 px
-   either side of it, white, flipping colour */
-@media (min-width: 768px) {
-  .pf-work .proj { --y: 173; }
-  .pf-work .proj-name { --y: 476; }
-  .pf-work .proj-tags { --y: 473; }
-}
-.pf-work .proj-name, .pf-work .proj-tags { color: #fff; mix-blend-mode: difference; }
-/* the cards portfolio.js copies for the loop are decoration */
-.proj[data-copy] { pointer-events: none; }
+.pf-work { position: absolute; inset: 0; overflow: hidden; }
+/* (2026-12-01) the projects as the live home page's grid (../shared-grid.js, portfolio.js moves the track):
+   white names and 65% tags on the black, no colour flip. (Figma 244:108's big name and tags were dropped with
+   its card-and-strips layout.) */
+.pf-track { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.pf-work .is-grid .proj-name { color: #fff; }
+.pf-work .is-grid .proj-tags { color: rgba(255, 255, 255, 0.65); }
+/* (the copies portfolio.js makes for the loop link to their case studies too, 2026-12-01) */
 
 /* without the script: the projects one under the other (v2.css's static layout) on the black */
 html:not(.motion) .pf-work { position: static; }

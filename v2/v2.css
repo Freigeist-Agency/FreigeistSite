@@ -788,7 +788,7 @@ html.menu-open .menu { transform: translateY(0); }
 /* navbar right (Figma 63:394): "de" and "menu", 24 px underlined, flipping colour over the
    page. Their left edges sit 108 and 65 in from the right edge of the frame (1404 / 1447 of 1512),
    top 11; they keep that distance from the right edge on every screen. */
-.menu-btn, .nav-de {
+.menu-btn {
   position: fixed;
   top: calc(11 * var(--u));
   z-index: 10;
@@ -808,8 +808,9 @@ html.menu-open .menu { transform: translateY(0); }
 /* (2026-11-30, 1.5 x: anchored to the right edge so the bigger words keep Figma's 11 from it: "menu" is
    2.26 em wide, "de" sits 0.67 em before it) */
 .menu-btn { left: auto; right: calc(11 * var(--u)); }
-.nav-de   { left: auto; right: calc(11 * var(--u) + 2.93em); }
-.menu-btn:focus-visible, .nav-de:focus-visible, .m-exit:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+/* (2026-12-01, the cofounder: "de" removed; on tablets and computers "menu" sits 20 px from the right edge) */
+@media (min-width: 768px) { .menu-btn { right: 20px; } }
+.menu-btn:focus-visible, .m-exit:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   :root { --menu-time: 0s; }
 }
@@ -843,7 +844,8 @@ html.menu-open .menu { transform: translateY(0); }
 }
 
 /* ---- the loader (Figma 73:766 / 191:363): black, the Sunbeam icon 1434 square at 125 / 204 blurred
-   25, the count in Arial Black 20 at 17 / 456. loader.js brightens the icon (29% -> 100%) as the
+   25, the count in Arial Black 20 at 17 / 456 (2026-12-01, Figma updated: at the top right, 1317 / 49, and the
+   Sunbeam wordmark 104 x 20 at 20 / 460 in its old spot). loader.js brightens the icon (29% -> 100%) as the
    count goes 0 -> 100, then fades the loader out to the hero. If loader.js never runs, the CSS
    animation below takes it away after 6 s so the page is never stuck behind it. ---- */
 .loader {
@@ -857,7 +859,7 @@ html.menu-open .menu { transform: translateY(0); }
 @keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
 .loader.is-running { animation: none; }
 .loader.is-done { opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s; }
-.loader-icon, .loader-count {
+.loader-icon, .loader-count, .loader-word {
   --ax: 0.5; --ay: 0.5;
   position: absolute;
   left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u));
@@ -876,8 +878,10 @@ html.menu-open .menu { transform: translateY(0); }
   opacity: 0.29;
 }
 .loader-count {
-  --x: 17; --y: 456;
-  --ax: 0;                                     /* on the left edge */
+  --y: 49; --ay: 0;
+  /* (2026-12-01) top right: its right edge 157 from the screen's (Figma: 1317 + 38 of 1512), so the number
+     grows to the left and it fits on phones too */
+  left: auto; right: calc(157 * var(--u)); text-align: right;
   font-family: 'Arial Black', Arial, sans-serif;
   font-weight: 900;
   font-size: max(12px, 20 * var(--u));
@@ -886,6 +890,12 @@ html.menu-open .menu { transform: translateY(0); }
   color: #fff;
   mix-blend-mode: difference;
   font-variant-numeric: tabular-nums;
+}
+/* the wordmark (2026-12-01, Figma 73:766 / 191:363 / 191:370 / 203:14): 104 x 20 at 20 / 460, on the left edge;
+   at least 15 px tall on phones so it stays readable */
+.loader-word {
+  --x: 20; --y: 460; --ax: 0;
+  width: auto; height: max(15px, 20 * var(--u)); max-width: none;
 }
 /* phones: the icon is far wider than the screen, so its middle (the eyes) is centred instead */
 @media (max-width: 767px) {
@@ -1001,8 +1011,10 @@ html:not(.motion) .show-more { display: none; }
    -171 / 26.6 and 46 / 144.1, from their places above), then the four words pop in at 492.5 (y - 48.5):
    64 px, flipping colour; each word's list (24 px) sits just after it and shows only while the word is
    hovered (tapped on phones, or focused). */
-.motion .os-our   { --up-x: -60.6; --up-y: -277; }
-.motion .os-scope { --up-x: -64.4; --up-y: -284; }
+/* 2026-12-01 (Figma 210:106 updated): they move to the lower left instead: "our." centred on 169, baseline 621.2;
+   "scope." centred on 407, baseline 743.7 (Figma's 1079 frame: y - 48.5) */
+.motion .os-our   { --up-x: -476.6; --up-y: 127; }
+.motion .os-scope { --up-x: -459.4; --up-y: 125; }
 /* 2026-11-29 (later): the four words stand one under the other, centred under "our. scope." (the
    column's top: --sy), and the hovered (tapped) word's list opens between it and the next word, pushing
    the words under it down; the list's items run in a centred line that wraps */
@@ -1054,10 +1066,12 @@ html:not(.motion) .os-skills { display: none; }
     left: calc(0.5 * (100% - var(--fw) * var(--u)) + var(--x) * var(--u));
     top: calc(0.5 * (var(--vh) - 982 * var(--u)) + var(--y) * var(--u));
   }
-  .os-skill { --y: 492.5; text-align: left; }
-  .os-skill-dir { --x: 20; }  .os-skill-str { --x: 391; }  .os-skill-des { --x: 762; }  .os-skill-ret { --x: 1132; }
+  /* 2026-12-01 (Figma 210:106 updated): the words one under the other at the upper right, 64 px at x 947, tops
+     161.5 / 220.5 / 279.5 / 338.5 (y - 48.5); the hovered word's list (24 px) at 1139 / 622.5, under them */
+  .os-skill { --x: 947; text-align: left; }
+  .os-skill-dir { --y: 161.5; }  .os-skill-str { --y: 220.5; }  .os-skill-des { --y: 279.5; }  .os-skill-ret { --y: 338.5; }
   .os-list {
-    --y: 544.5; display: block; width: auto;
+    display: block; width: auto;
     opacity: 0; visibility: hidden; transform: translateY(calc(8 * var(--u)));
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
   }
@@ -1067,7 +1081,10 @@ html:not(.motion) .os-skills { display: none; }
     line-height: normal; white-space: nowrap;
   }
   .os-list.is-open > ul { pointer-events: auto; }
-  .os-list-dir { --x: 240; }  .os-list-str { --x: 596; }  .os-list-des { --x: 947; }  .os-list-ret { --x: 1358; --y: 542.5; }
+  .os-list { --x: 1139; --y: 622.5; }
+  /* (2026-12-01) no logo row in this frame (v2.js adds is-away from the move on); !important beats the intro's inline opacity */
+  .os-logos { transition: opacity 0.4s ease; }
+  .os-logos.is-away { opacity: 0 !important; }
 }
 .os-logo {
   flex: none;
@@ -1149,3 +1166,99 @@ html:not(.motion) .ws-word { display: none; }
    is not drawn, in every browser */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---- the contact form (contact.js, 2026-11-30; no Figma frame yet, so the menu's look): a black panel sliding
+   down over the page like the menu, the heading big on the left, the fields on the right (one column on phones),
+   white on black, Sunbeam for focus, choices and errors ---- */
+.contact {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: var(--void); color: #fff; letter-spacing: -0.06em;
+  overflow-y: auto; overscroll-behavior: contain;
+  transform: translateY(-100%);
+  transition: transform var(--menu-time) var(--menu-ease);
+}
+.contact.is-open { transform: translateY(0); }
+.contact.is-closing { transform: translateY(-100%); }
+.contact::backdrop { background: transparent; }
+.ct-panel * { letter-spacing: -0.06em; }   /* (each at its own size: an em spacing set on the panel would carry the panel's size down) */
+.ct-panel a { color: inherit; }
+.ct-panel button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ct-panel {
+  position: relative; box-sizing: border-box; min-height: 100%;
+  padding: calc(110 * var(--u)) calc(20 * var(--u)) calc(140 * var(--u));
+  display: grid; grid-template-columns: calc(737 * var(--u)) 1fr; grid-template-rows: auto 1fr; align-content: start;
+}
+.ct-title { grid-column: 1; grid-row: 1; margin: 0; font-weight: 400; font-size: calc(128 * var(--u)); line-height: 1; }
+.ct-mask { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.ct-in { display: block; white-space: nowrap; }
+.ct-lead { grid-column: 1; margin: calc(32 * var(--u)) 0 0; max-width: calc(560 * var(--u)); font-size: max(14px, 24 * var(--u)); line-height: 1.2; color: rgba(255, 255, 255, 0.7); }
+.ct-form, .ct-done { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: calc(40 * var(--u)) calc(32 * var(--u)); align-content: start; padding-top: calc(12 * var(--u)); }
+.ct-form[hidden], .ct-done[hidden] { display: none; }
+.ct-done { grid-template-columns: 1fr; }
+.ct-done .ct-lead { grid-column: auto; max-width: calc(620 * var(--u)); }
+.ct-done-big { margin: 0; font-size: calc(96 * var(--u)); line-height: 1; color: var(--sunbeam); }
+.ct-field { display: flex; flex-direction: column; gap: calc(10 * var(--u)); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ct-field:nth-child(n + 3) { grid-column: 1 / -1; }
+.ct-label { padding: 0; font-size: max(12px, 16 * var(--u)); color: rgba(255, 255, 255, 0.55); }
+.ct-label i { font-style: normal; color: rgba(255, 255, 255, 0.35); }
+.ct-field input:not([type="checkbox"]), .ct-field textarea {
+  width: 100%; box-sizing: border-box; padding: calc(8 * var(--u)) 0; margin: 0;
+  font: inherit; font-size: max(16px, 28 * var(--u)); letter-spacing: -0.06em; color: #fff;
+  background: transparent; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.45); border-radius: 0;
+  outline: none; transition: border-color 0.2s ease;
+}
+.ct-field textarea { resize: vertical; min-height: calc(4 * 1.2em); line-height: 1.2; }
+.ct-field input:focus, .ct-field textarea:focus { border-bottom-color: var(--sunbeam); }
+.ct-field [aria-invalid="true"] { border-bottom-color: var(--sunbeam); border-bottom-width: 2px; }
+.ct-topics { flex-flow: row wrap; gap: calc(12 * var(--u)); }
+.ct-topics legend { width: 100%; margin-bottom: calc(10 * var(--u)); }
+.ct-topics label { position: relative; cursor: pointer; }
+.ct-topics input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ct-topics span {
+  display: inline-block; padding: calc(8 * var(--u)) calc(16 * var(--u));
+  font-size: max(14px, 22 * var(--u)); border: 1px solid rgba(255, 255, 255, 0.45);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ct-topics label:hover span { border-color: #fff; }
+.ct-topics input:checked + span { background: var(--sunbeam); border-color: var(--sunbeam); color: var(--void); }
+.ct-topics input:focus-visible + span { outline: 2px solid var(--sunbeam); outline-offset: 3px; }
+.ct-error { grid-column: 1 / -1; margin: 0; min-height: 1.2em; font-size: max(14px, 20 * var(--u)); color: var(--sunbeam); }
+.ct-error:empty { display: none; }
+.contact .ct-send {
+  grid-column: 1 / -1; justify-self: start;
+  font-size: max(28px, 64 * var(--u)); line-height: 1;
+  text-decoration: underline; text-decoration-thickness: 3.5%; text-underline-position: from-font;
+  transition: color 0.2s ease;
+}
+.contact .ct-send:hover, .contact .ct-send:focus-visible { color: var(--sunbeam); outline: none; }
+.contact .ct-exit { position: fixed; right: calc(20 * var(--u)); bottom: calc(20 * var(--u)); font-size: max(16px, 40 * var(--u)); line-height: normal; }
+.contact .ct-exit:hover { text-decoration: underline; }
+.contact .ct-exit:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+html.contact-open { overflow: hidden; }
+/* phones: one column, the heading on top */
+@media (max-width: 767px) {
+  .ct-panel { grid-template-columns: 1fr; padding: calc(80 * var(--u)) calc(20 * var(--u)) calc(200 * var(--u)); }
+  .ct-title { font-size: calc(128 * var(--u)); }
+  .ct-lead { max-width: none; margin-top: calc(24 * var(--u)); font-size: max(15px, 30 * var(--u)); }
+  .ct-form, .ct-done { grid-column: 1; grid-row: auto; grid-template-columns: 1fr; margin-top: calc(60 * var(--u)); gap: calc(48 * var(--u)); }
+  .ct-field { grid-column: 1 / -1; }
+  .contact .ct-exit { background: var(--void); padding: 4px 0 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .contact { transition: none; } }
+
+/* ---- the project grid (../shared-grid.js, 2026-12-01: the live home page's "(latest) creations."): the cards,
+   names and tags are placed in px by the script; each video opens downward (clip path) with its label row on
+   its bottom edge. Black text on the light page; the portfolio page flips it to white. ---- */
+.is-grid .proj, .is-grid .proj-name, .is-grid .proj-tags { --x: 0; --y: 0; --ax: 0; --ay: 0; }
+.is-grid .proj { display: block; overflow: hidden; clip-path: inset(0px 0px 100% 0px); will-change: clip-path; }
+.is-grid .proj-name, .is-grid .proj-tags {
+  width: auto; max-width: none; translate: none; text-align: left; white-space: nowrap;
+  font-size: max(12px, 16 * var(--u)); line-height: 1.2; letter-spacing: -0.0625em;
+  color: var(--void); mix-blend-mode: normal; will-change: transform;
+}
+.motion .is-grid .proj-name, .motion .is-grid .proj-tags { opacity: 1; }
+.is-grid .proj-tags { color: rgba(0, 0, 0, 0.65); transform: translateX(-100%); }
+.is-grid .show-more { --x: 0; --y: 0; --ax: 0; --ay: 0; translate: -50% 0; color: var(--void); mix-blend-mode: normal; }   /* (inside the moving grid box a colour flip has nothing under it to flip against) */
+/* (2026-12-01) the cards link to their case studies: the big pinned "featured work." over them lets clicks through */
+.motion .featured { pointer-events: none; }
