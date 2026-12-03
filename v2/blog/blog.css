@@ -1,0 +1,142 @@
+/* Blog posts (2026-12-03; the template: Figma 268:2 "Blogs template", 1512 x 5345, on the light page). Built on the
+   case studies' engine and sections (../portfolio/case-study.css and case-study.js: the sections stand one under
+   the other and scroll up like a normal page, then the site's footer); this file has the post's own layout.
+   Figma px x --au (the frame always spans the screen's width, so the hero image stays cut by the right edge).
+
+   The post itself is rich text: <article class="bp-body"> takes any number of <p>, <h2>, <h3>, <ul>/<ol>,
+   <blockquote>, <figure> and links, in any order and length; the sections under it move down to make room. */
+
+/* ---- the top (Figma 0 - 1539): the category 24 px at 391 / 247; the title (h1) 96 px, -10%, from 205, its
+   baseline at 373 (line-height 1: top = baseline - 0.8465 em; room for two lines above the image); the author
+   20 px at 1133 / 445; the image 1468 x 723 at 391 / 484, running off the right edge; the date 16 px at 20 / 1367;
+   the reading time: "06" 128 px centred on 1289.6, baseline 1389, and "min read." 48 px at 1317 / 1345, both
+   flipping colour. ---- */
+.bp-top { height: calc(1539 * var(--au)); }
+.bp-cat, .bp-title, .bp-author, .bp-date, .bp-read { margin: 0; font-weight: 400; color: var(--void); }
+.bp-cat { left: calc(391 * var(--au)); top: calc(247 * var(--au)); font-size: max(13px, 24 * var(--au)); line-height: 1; letter-spacing: -0.06em; }
+.bp-title {
+  left: calc(205 * var(--au)); top: calc((373 - 0.8465 * 96) * var(--au)); width: calc(1250 * var(--au));
+  font-size: calc(96 * var(--au)); line-height: 1; letter-spacing: -0.1em; text-wrap: balance;
+  color: var(--platinum); mix-blend-mode: difference;
+}
+.bp-author { left: calc(1133 * var(--au)); top: calc(445 * var(--au)); font-size: max(12px, 20 * var(--au)); line-height: 1; letter-spacing: -0.06em; font-style: normal; }
+.bp-hero { left: calc(391 * var(--au)); top: calc(484 * var(--au)); width: calc(1468 * var(--au)); height: calc(723 * var(--au)); margin: 0; overflow: hidden; background: #d9d9d9; }
+.bp-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bp-date { left: calc(20 * var(--au)); top: calc(1367 * var(--au)); font-size: max(11px, 16 * var(--au)); line-height: 1.5; letter-spacing: -0.06em; }
+.bp-read { left: 0; top: 0; width: 100%; height: 0; }
+.bp-read > span { position: absolute; white-space: nowrap; line-height: 1; color: #fff; mix-blend-mode: difference; }
+.bp-mins { left: calc(1289.6 * var(--au)); top: calc((1389 - 0.8465 * 128) * var(--au)); translate: -50% 0; font-size: calc(128 * var(--au)); letter-spacing: -0.1em; }
+.bp-minlabel { left: calc(1317 * var(--au)); top: calc(1345 * var(--au)); font-size: calc(48 * var(--au)); letter-spacing: -0.06em; line-height: normal !important; }
+
+/* ---- the post (rich text, in the flow): 20 px, -6%, 1097 wide from 205 (Figma 268:13 ...); a blank line between
+   paragraphs; h2 64 px, -10%, indented to 576 (Figma 268:15, on a 96 line), 80 above and 64 under; h3 32 px;
+   lists, quotes, images and links in the same column ---- */
+.blog-post .cs-sec.bp-flow > * { position: relative; }
+.bp-body { padding: 0 0 0 calc(205 * var(--au)); }
+.bp-body > * { width: calc(1097 * var(--au)); margin: 0; color: var(--void); }
+.bp-body > p:not(.wr-sr), .bp-body li, .bp-body blockquote {
+  font-size: max(13px, 20 * var(--au)); line-height: normal; letter-spacing: -0.06em; text-wrap: pretty;
+}
+.bp-body > p:not(.wr-sr) + p:not(.wr-sr) { margin-top: 1.15em; }
+.bp-body > h2 {
+  width: calc(1052 * var(--au)); margin: calc(80 * var(--au)) 0 calc(64 * var(--au)) calc(371 * var(--au));
+  font-size: calc(64 * var(--au)); font-weight: 400; line-height: 1.5; letter-spacing: -0.1em; text-wrap: balance;
+}
+.bp-body > h3 { margin: calc(48 * var(--au)) 0 calc(16 * var(--au)); font-size: max(18px, 32 * var(--au)); font-weight: 400; line-height: 1.2; letter-spacing: -0.06em; }
+.bp-body > ul, .bp-body > ol { margin-top: 1.15em; padding-left: 1.2em; }
+.bp-body li + li { margin-top: 0.3em; }
+.bp-body > blockquote { margin: calc(48 * var(--au)) 0 calc(48 * var(--au)) calc(371 * var(--au)); width: calc(726 * var(--au)); font-size: max(16px, 32 * var(--au)); line-height: 1.2; }
+.bp-body > figure { margin: calc(48 * var(--au)) 0; }
+.bp-body > figure img { display: block; width: 100%; height: auto; }
+.bp-body > figure figcaption { margin-top: 0.6em; font-size: max(11px, 16 * var(--au)); letter-spacing: -0.06em; }
+.bp-body a { color: inherit; text-decoration: underline; text-underline-position: from-font; }
+.bp-body > :first-child { margin-top: 0; }
+
+/* ---- the questions (Figma 268:26 - 268:31): "faqs." 128 px at 381, 241 under the post; each question 40 px at 200
+   on a 96 line; the open one's answer 20 px at 575 (908 wide) under it, and "close." 24 px at 1317 beside the
+   question. <details>: it opens and closes without the script too. ---- */
+.bp-faq { padding: calc(241 * var(--au)) 0 0; }
+.bp-faq > h2 { margin: 0 0 calc(196 * var(--au)) calc(381 * var(--au)); font-size: calc(128 * var(--au)); font-weight: 400; line-height: 0.75; letter-spacing: -0.1em; color: var(--void); }
+.bp-q { margin: 0; color: var(--void); }
+.bp-q > summary { position: relative; list-style: none; cursor: pointer; padding-left: calc(200 * var(--au)); }
+.bp-q > summary::-webkit-details-marker { display: none; }
+.bp-q > summary h3 { margin: 0; font-size: calc(40 * var(--au)); font-weight: 400; line-height: 2.4; letter-spacing: -0.1em; }
+.bp-q > summary::after {
+  content: "open."; position: absolute; left: calc(1317 * var(--au)); top: 50%; translate: 0 -50%;
+  font-size: max(13px, 24 * var(--au)); letter-spacing: -0.06em; opacity: 0; transition: opacity 0.2s ease;
+}
+.bp-q > summary:hover::after { opacity: 0.5; }
+.bp-q[open] > summary::after { content: "close."; opacity: 1; }
+.bp-q > summary:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+.bp-a { margin: 0 0 calc(24 * var(--au)) calc(575 * var(--au)); width: calc(908 * var(--au)); font-size: max(13px, 20 * var(--au)); line-height: normal; letter-spacing: -0.06em; }
+.bp-a > p { margin: 0; }
+.bp-a > p + p { margin-top: 1.15em; }
+
+/* ---- other stories (Figma 268:40 ...): "other stories that may interest you." 32 px at 205, 305 under the questions;
+   a row of stories 361 x 211, 9 apart, the one in front at 205, running off both edges (a link each; bp.js); under
+   each, "story title." 24 px and "read length" 16 px right-aligned; "click for more." under the row at 1317 moves
+   it on by one. The section ends 294 under the row's labels (Figma's frame end). ---- */
+.bp-more-sec { height: calc((305 + 596) * var(--au)); }
+.bp-more-title { left: calc(205 * var(--au)); top: calc(305 * var(--au)); margin: 0; font-size: max(16px, 32 * var(--au)); font-weight: 400; line-height: normal; letter-spacing: -0.06em; color: var(--void); }
+.bp-row { left: 0; top: calc(362 * var(--au)); width: 100%; height: calc(262 * var(--au)); }
+.bp-track { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.bp-card { position: absolute; left: 0; top: 0; width: calc(361 * var(--au)); will-change: transform; }
+.bp-card > a { display: block; color: var(--void); text-decoration: none; }
+.bp-card-img { width: 100%; height: calc(211 * var(--au)); overflow: hidden; background: #d9d9d9; }
+.bp-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* (2026-12-03, the cofounder: half the size, 12 / 8, and both tops 10 px under the image) */
+.bp-card-name, .bp-card-len { position: absolute; top: calc(211 * var(--au) + 10px); margin: 0; white-space: nowrap; letter-spacing: -0.06em; line-height: normal; }
+.bp-card-name { left: 0; font-size: max(10px, 12 * var(--au)); }
+.bp-card-len { right: 0; font-size: max(8px, 8 * var(--au)); }
+.bp-more {
+  left: calc(1317 * var(--au)); top: calc(649 * var(--au));   /* (Figma 269:48: 287 under the row's top, 65 under the story titles) */
+  height: max(28px, 40 * var(--au)); padding: 0 calc(8 * var(--au));
+  background: var(--void); color: #fff; border: 0; border-radius: 0;   /* (Figma: white flipping colour, black on the page) */
+  font: inherit; font-size: max(14px, 24 * var(--au)); letter-spacing: -0.06em; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.bp-more:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+
+/* phones (no Figma frame yet), in the 820 canvas: everything in the 780 column from 20 */
+@media (max-width: 767px) {
+  .bp-top { height: calc(1100 * var(--au)); }
+  .bp-cat { left: calc(20 * var(--au)); top: calc(150 * var(--au)); font-size: max(13px, 28 * var(--au)); }
+  .bp-title { left: calc(20 * var(--au)); top: calc(200 * var(--au)); width: calc(780 * var(--au)); font-size: calc(80 * var(--au)); }
+  .bp-author { left: calc(20 * var(--au)); top: calc(480 * var(--au)); font-size: max(12px, 26 * var(--au)); }
+  .bp-hero { left: calc(20 * var(--au)); top: calc(540 * var(--au)); width: calc(900 * var(--au)); height: calc(443 * var(--au)); }
+  .bp-date { top: calc(1020 * var(--au)); font-size: max(12px, 24 * var(--au)); }
+  .bp-mins { left: auto; right: calc(150 * var(--au)); top: calc(990 * var(--au)); translate: none; font-size: calc(96 * var(--au)); }
+  .bp-minlabel { left: auto; right: calc(20 * var(--au)); top: calc(1030 * var(--au)); font-size: calc(36 * var(--au)); }
+  .bp-body { padding-left: calc(20 * var(--au)); }
+  .bp-body > * { width: calc(780 * var(--au)); }
+  .bp-body > p:not(.wr-sr), .bp-body li { font-size: max(14px, 26 * var(--au)); }
+  .bp-body > h2 { width: calc(780 * var(--au)); margin-left: 0; font-size: calc(64 * var(--au)); line-height: 1.2; }
+  .bp-body > blockquote { margin-left: 0; width: calc(780 * var(--au)); }
+  .bp-faq > h2 { margin-left: calc(20 * var(--au)); margin-bottom: calc(80 * var(--au)); font-size: calc(128 * var(--au)); line-height: 1; }
+  .bp-q > summary { padding-left: calc(20 * var(--au)); padding-right: calc(140 * var(--au)); }
+  .bp-q > summary h3 { font-size: calc(48 * var(--au)); line-height: 1.3; padding: calc(20 * var(--au)) 0; }
+  .bp-q > summary::after { left: auto; right: calc(20 * var(--au)); }
+  .bp-a { margin-left: calc(20 * var(--au)); width: calc(780 * var(--au)); font-size: max(14px, 26 * var(--au)); }
+  .bp-more-sec { height: calc(900 * var(--au)); }
+  .bp-more-title { left: calc(20 * var(--au)); top: calc(160 * var(--au)); width: calc(780 * var(--au)); white-space: normal; font-size: max(16px, 40 * var(--au)); }
+  .bp-row { top: calc(300 * var(--au)); height: calc(430 * var(--au)); }
+  .bp-card { width: calc(600 * var(--au)); }
+  .bp-card-img { height: calc(351 * var(--au)); }
+  .bp-card-name, .bp-card-len { top: calc(351 * var(--au) + 10px); }
+  .bp-more { left: auto; right: calc(20 * var(--au)); top: calc(760 * var(--au)); }
+}
+
+/* without the script: a plain page */
+html:not(.motion) .bp-top > *, html:not(.motion) .bp-more-sec > * { position: static; margin: calc(20 * var(--au)); }
+html:not(.motion) .bp-top, html:not(.motion) .bp-more-sec { height: auto; }
+
+/* ---- the blog collection page (blog/index.html, 2026-12-03): the portfolio page's grid and loop
+   (../portfolio/portfolio.css and .js) with the posts' images, on the white page: black titles, read lengths
+   at 65%. The h1 is for search engines and screen readers only (the portfolio page shows no title either). ---- */
+.bc-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.proj > .proj-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* "story title." 24 and "read length" 16, as everywhere (Figma 157:604, 2026-12-03); ../shared-grid.js sizes the
+   label row from them */
+/* (later 2026-12-03: half that, 12 / 8, both tops 10 px under the image: --label-gap, read by ../shared-grid.js) */
+body[data-page="blog"] .pf-work { --label-gap: 10px; }
+body[data-page="blog"] .pf-work .is-grid .proj-name { color: var(--void); font-size: max(10px, 12 * var(--u)); }
+body[data-page="blog"] .pf-work .is-grid .proj-tags { color: rgba(0, 0, 0, 0.65); font-size: max(8px, 8 * var(--u)); }

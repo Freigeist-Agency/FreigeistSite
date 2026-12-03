@@ -99,6 +99,9 @@
     sets.forEach((st) => { all.cards.push(...st.cards); all.names.push(...st.names); all.tags.push(...st.tags); });
     grid = window.v2Grid(track, all);
     G = grid.layout({ W, small, u, top: 0 });
+    // (2026-12-03) the loop's length from the real layout: its labels may be taller than the stand-ins' (the blog's
+    // 24 px titles), and the loop must jump by exactly one pattern
+    if (G.items.length > N) U = G.items[N].top - G.items[0].top;
     G.items.forEach((it, i) => { it.__on = undefined; grid.apply(i, 0); });
     TOP = small ? 120 * u : 0;                                        // (phones: clear of the navbar)
     LOOP = U;                                                         // one loop = one copy of the grid

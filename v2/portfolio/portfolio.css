@@ -17,3 +17,9 @@ body[data-page="work"] .stage { background: var(--void); }
 
 /* without the script: the projects one under the other (v2.css's static layout) on the black */
 html:not(.motion) .pf-work { position: static; }
+
+/* (2026-12-03, the cofounder: the labels as on the blog page, ../blog/blog.css) the project's name 12 and its tags 8
+   (Figma scale, at least 10 / 8 px), both tops 10 px under the video (--label-gap, read by ../shared-grid.js) */
+body[data-page="work"] .pf-work { --label-gap: 10px; }
+body[data-page="work"] .pf-work .is-grid .proj-name { font-size: max(10px, 12 * var(--u)); }
+body[data-page="work"] .pf-work .is-grid .proj-tags { font-size: max(8px, 8 * var(--u)); }
