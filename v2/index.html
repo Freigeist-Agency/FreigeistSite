@@ -168,8 +168,8 @@
       <span class="st-shade" aria-hidden="true"></span>
       <p class="stat stat-n stat-1">36</p>
       <p class="stat stat-l stat-1l">projects delivered</p>
-      <p class="stat stat-n stat-2">5546</p>
-      <p class="stat stat-l stat-2l">leads generated</p>
+      <p class="stat stat-n stat-2">915</p>
+      <p class="stat stat-l stat-2l">million ksh. in generated revenue 2026</p>
       <p class="stat stat-n stat-3">10+</p>
       <p class="stat stat-l stat-3l">years experience</p>
     </div>
@@ -182,20 +182,30 @@
       <li>design.</li>
       <li>creative direction.</li>
     </ul>
-    <!-- Figma frames 140:401 and 145:451: four partners, a column of photos 385 apart. Before the
-         paragraph so the paragraph flips colour over them. Partners 2-4 are placeholders
-         (same photo, placeholder captions) until the real ones arrive. -->
-    <img class="ab-photo ab-photo-1" src="img/partner-placeholder.jpg" alt="juma, lead strategist" width="722" height="718">
-    <img class="ab-photo ab-photo-2" src="img/partner-mwaniki.jpg" alt="mwaniki, lead developer" width="722" height="722">
-    <img class="ab-photo ab-photo-3" src="img/partner-placeholder.jpg" alt="partner 3 (placeholder)" width="722" height="718">
-    <img class="ab-photo ab-photo-4" src="img/partner-placeholder.jpg" alt="partner 4 (placeholder)" width="722" height="718">
+    <!-- the industries we work in (2026-12-03, Figma 140:378's grey boxes): the About page's strip, edge to edge, 77 above
+         the services list and rising with it; it runs right to left without end (v2.css) -->
+    <div class="ab-fields" aria-label="industries we work in"><div class="ab-fields-track"><div class="ab-fields-copy"><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span></div><div class="ab-fields-copy" aria-hidden="true"><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span><span class="ab-ind">automobile.</span><span class="ab-ind">finance &amp; insurance.</span><span class="ab-ind">retail &amp; commerce.</span><span class="ab-ind">events.</span><span class="ab-ind">real estate.</span><span class="ab-ind">franchise.</span><span class="ab-ind">clothing &amp; apparel.</span></div></div></div>
     <p class="ab-text">we combine our partners' individual experience in sales, performance marketing, strategic creative direction, design, web development, communications and software to create immediate, lasting growth for your business.</p>
     <a class="ab-about" href="about/">about</a>
-    <!-- one caption per partner, beside the lower photo spot. Tidied from "(lead strategist )juma." -->
-    <p class="ab-cap">(lead strategist) juma.</p>
-    <p class="ab-cap">(lead developer) mwaniki.</p>
-    <p class="ab-cap">(partner 3) name.</p>
-    <p class="ab-cap">(partner 4) name.</p>
+
+    <!-- (2026-12-03, Figma 157:604) the blog section, between "about" and the call to action: "(blogs)", "the more
+         you know.", "read all" and a row of stories running off both edges of the screen. Each story is a link (2026-12-03:
+         its address goes on its <a class="bl-link"> once the posts exist); "click for more." under the row moves it on by
+         one (v2.js). The images are the about page's image sequence for now; titles and read lengths are placeholders. -->
+    <p class="bl-kicker">(blogs)</p>
+    <h2 class="bl-title">the more you know.</h2>
+    <a class="bl-all" href="blog/">read all</a>
+    <div class="bl-row" aria-label="stories">
+      <ul class="bl-track">
+        <li class="bl-card"><a class="bl-link" href="blog/story-1/"><div class="bl-img"><img src="img/about-seq-01.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+        <li class="bl-card"><a class="bl-link" href="blog/story-2/"><div class="bl-img"><img src="img/about-seq-03.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+        <li class="bl-card"><a class="bl-link" href="blog/story-3/"><div class="bl-img"><img src="img/about-seq-05.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+        <li class="bl-card"><a class="bl-link" href="blog/story-4/"><div class="bl-img"><img src="img/about-seq-07.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+        <li class="bl-card"><a class="bl-link" href="blog/story-5/"><div class="bl-img"><img src="img/about-seq-09.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+        <li class="bl-card"><a class="bl-link" href="blog/story-6/"><div class="bl-img"><img src="img/about-seq-11.jpg" alt="" decoding="async"></div><p class="bl-name">story title.</p><p class="bl-len">read length</p></a></li>
+      </ul>
+      <button class="bl-more" type="button">click for more.</button>
+    </div>
 
     <!-- Figma frame 154:602, the call to action (right after the about section since 2026-11-30, when the process steps were removed). Clicking starts an email to sema@freigeist.agency.
          The video comes before the text so the text's colour flip works over it. -->
