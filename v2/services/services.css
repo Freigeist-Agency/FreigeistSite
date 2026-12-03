@@ -102,8 +102,9 @@ html:not(.motion) .sv-sec { position: relative; top: 0; }
   position: absolute; left: 0; width: 100%;
   top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 7395.5 * var(--u));
   height: calc(var(--gal-h) * var(--u));
-  --gal-h: 2151; --cta-h: 1079;   /* (2026-12-01: Figma's 1835 + 171 for the doubled gaps below + 145 for the lower title) */ --gs: 1; --gk: calc(var(--u) * var(--gs));
-  --bowl-y: 579.5; --rk: 1.433;   /* (2026-12-01, Figma 229:55 updated: the band 241 - 918, its middle 579.5, above the title) */      /* the gallery's middle line (2026-11-30: moved down from Figma's 944.6 to level with the end of the design list, cofounder's pick) and size (Figma 229:55's band) */
+  --gal-h: 2576; --cta-h: 1079;   /* (2026-12-03: Figma 229:55 as updated, 2576 tall, with the cofounder's spacing in it) */ --gs: 1; --gk: calc(var(--u) * var(--gs));
+  --bowl-y: 560.2; --rk: 1.275;   /* (2026-12-03, Figma 229:55 updated: the gallery at the band, 259 - 861.4, its middle 560.2;
+                                      sized to it: 1.433 x 602.4 / 677, the band's height now and before) */      /* the gallery's middle line (2026-11-30: moved down from Figma's 944.6 to level with the end of the design list, cofounder's pick) and size (Figma 229:55's band) */
   --edge: 910;                      /* the black band's top edge */
   --tlx: 0;                         /* where Figma's pixel pattern starts across (x 0) */
 }
@@ -144,7 +145,7 @@ html:not(.motion) .sg-card { position: relative; display: inline-block; visibili
    its mask as it comes up the screen (services.js) */
 /* (2026-12-01, the cofounder: the title's top 145 lower, where the ghost was in their screenshot; everything under it
    moves down as much, so the doubled gaps stay) */
-.sg-title { --x: 5; --y: 758; width: calc(1513 * var(--u)); text-align: center; font-size: calc(200 * var(--u)); mix-blend-mode: difference; }
+.sg-title { --x: 5; --y: 862;   /* (2026-12-03: Figma, right under the band) */ width: calc(1513 * var(--u)); text-align: center; font-size: calc(200 * var(--u)); mix-blend-mode: difference; }
 .sg-title .ws-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }   /* (room for the descenders: y, f) */
 .sg-head  { font-size: calc(64 * var(--u)); mix-blend-mode: difference; }
 /* (Figma 229:55 as updated 2026-11-30: the title 328 higher, the skills 132 higher and 7 further left) */
@@ -152,11 +153,12 @@ html:not(.motion) .sg-card { position: relative; display: inline-block; visibili
 /* (2026-12-01, the cofounder: the gap under the title and the gap between the two rows doubled: the title's baseline
    to the words' tops was 96, the first row's lowest line to the second row's words 75; so the first row is 96
    lower than Figma, the second 96 + 75) */
-.sg-h1 { --x: 201; --y: 1339; }  .sg-h2 { --x: 944; --y: 1339; }
-.sg-h3 { --x: 201; --y: 1836; }  .sg-h4 { --x: 944; --y: 1836; }
+/* (2026-12-03: Figma 229:55 as updated) */
+.sg-h1 { --x: 201; --y: 1441; }  .sg-h2 { --x: 944; --y: 1441; }
+.sg-h3 { --x: 201; --y: 1966; }  .sg-h4 { --x: 944; --y: 1966; }
 .sg-list { list-style: none; font-size: max(12px, 24 * var(--u)); mix-blend-mode: difference; }   /* (flipping colour over the gallery, 2026-11-30) */
-.sg-l1 { --x: 390; --y: 1466; }  .sg-l2 { --x: 1130; --y: 1468; }
-.sg-l3 { --x: 390; --y: 1959; }  .sg-l4 { --x: 1132; --y: 1959; }
+.sg-l1 { --x: 390; --y: 1568; }  .sg-l2 { --x: 1130; --y: 1570; }
+.sg-l3 { --x: 390; --y: 2089; }  .sg-l4 { --x: 1132; --y: 2089; }
 html:not(.motion) .sv-gal { position: relative; top: 0; }
 /* the four skill groups (heading + list, data-cluster 1-4), 2026-11-27: with a mouse, hovering one keeps it at
    full strength and dims the other three to 50% (services.js sets which); with no hover all are full */
@@ -169,7 +171,7 @@ html:not(.motion) .sv-gal { position: relative; top: 0; }
    "(click me)" 207 px centred, flipping colour (line-height normal: tops 405.9 and 423.6). ---- */
 .sv-cta {
   position: absolute; left: 0; width: 100%;
-  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 9546.5 * var(--u));   /* (the gallery's top + 2151) */
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 9971.5 * var(--u));   /* (the gallery's top + 2576) */
   height: calc(var(--cta-h) * var(--u)); --cta-h: 1079;
 }
 .sv-cta > * {
@@ -214,7 +216,7 @@ html:not(.motion) .sv-copy, html:not(.motion) .sv-portfolio { position: static; 
   .sv-num  { --x: 20; --y: 40; width: auto; font-size: calc(300 * var(--u)); text-align: left; }
   .sv-name { --x: 260; --y: 200; font-size: calc(110 * var(--u)); }
   .sv-label-value { --x: 20; --y: 330; }
-  .sv-text { --x: 20; --y: 420; width: calc(780 * var(--u)); font-size: max(14px, 34 * var(--u)); }
+  .sv-text { --x: 20; --y: 380; width: calc(780 * var(--u)); font-size: max(13px, 30 * var(--u)); }   /* (2026-12-03: the real texts are four lines; a little higher and smaller so they clear the box at 580) */
   .sv-box  { --x: 0; --y: 580; width: 100%; height: calc(812 * var(--u)); }
   .sv-sec .sv-num { --y: 40; }                                       /* same in every section on phones */
   .sv-sec .sv-box { --y: 580; width: 100%; height: calc(812 * var(--u)); }
@@ -256,3 +258,5 @@ html:not(.motion) .sv-copy, html:not(.motion) .sv-portfolio { position: static; 
   .sv-list { --x: 20; --y: 1490; width: calc(780 * var(--u)); font-size: max(14px, 30 * var(--u)); }
   .sv-call { --x: 20; --y: 1640; font-size: calc(60 * var(--u)); }
 }
+/* (2026-12-03) the sections' key words in capitals, as the cofounder wrote them (the page is lowercase otherwise) */
+.sv-caps { text-transform: none; }

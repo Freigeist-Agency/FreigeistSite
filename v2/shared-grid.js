@@ -38,7 +38,15 @@
       const vw = W / 100;
       strip = vw;                                            // the strip a closed video shows (live: its 1vw padding)
       const fs = Math.max(12, 16 * u);
-      labelH = fs * 1.2 + 2 * 0.9 * fs;                      // live: 16 px text, 14.4 px above and below
+      // the labels' own sizes (2026-12-03: the blog's "story title." is 24, its "read length" 16; the projects' both 16),
+      // read once here: the row is as tall as the name's line plus the live site's 14.4 above and below
+      const fsN = names[0] ? parseFloat(getComputedStyle(names[0]).fontSize) || fs : fs;
+      const fsT = tags[0] ? parseFloat(getComputedStyle(tags[0]).fontSize) || fs : fs;
+      // a page can set its own gap from the image to the labels' tops (--label-gap; 2026-12-03: the blog page, 10 px),
+      // with the name and the tag top-aligned; otherwise the live site's 14.4 and the tag level with the name
+      const gapCss = parseFloat(getComputedStyle(container).getPropertyValue('--label-gap'));
+      const lgap = isNaN(gapCss) ? 0.9 * fs : gapCss;
+      labelH = lgap + fsN * 1.2 + 0.9 * fs;                  // live: 16 px text, 14.4 px above and below
       const gap = 5 * vw;
       items = [];
       if (small) {
@@ -61,14 +69,15 @@
           y[col] += h + labelH + gap;
         });
       }
-      const lineH = fs * 1.2;
+      const lineH = fsN * 1.2;
+      const tagDown = isNaN(gapCss) ? Math.max(0, (fsN - fsT) / 2) : 0;            // a smaller tag sits level with the name (Figma: 4 lower for 24 / 16)
       items.forEach((it) => {
         // a label row too narrow for the name and the tags side by side: the tags go under the name
         it.stack = !!(it.name && it.tag && it.name.offsetWidth + it.tag.offsetWidth + 0.75 * fs > it.w);
         const s = it.el.style;
         s.left = it.x + 'px'; s.top = it.top + 'px'; s.width = it.w + 'px'; s.height = it.h + 'px';
-        if (it.name) { it.name.style.left = it.x + 'px'; it.name.style.top = (it.top + it.h + 0.9 * fs) + 'px'; }
-        if (it.tag) { it.tag.style.left = (it.stack ? it.x : it.x + it.w) + 'px'; it.tag.style.top = (it.top + it.h + 0.9 * fs + (it.stack ? lineH : 0)) + 'px'; }
+        if (it.name) { it.name.style.left = it.x + 'px'; it.name.style.top = (it.top + it.h + lgap) + 'px'; }
+        if (it.tag) { it.tag.style.left = (it.stack ? it.x : it.x + it.w) + 'px'; it.tag.style.top = (it.top + it.h + lgap + (it.stack ? lineH : tagDown)) + 'px'; }
         it.p = -1;
       });
       const bottom = Math.max(...items.map((it) => it.top + it.h + labelH));

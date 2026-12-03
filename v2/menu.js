@@ -31,6 +31,7 @@
   const PAGES = [
     ['home', null, 'home', './'], ['work', null, 'work', 'portfolio/'],
     ['about', null, 'about', 'about/'], ['services', null, 'services', 'services/'],
+    ['blog', null, 'blog', 'blog/'],   // (2026-12-03: the blog collection page)
   ];
   const BASE = new URL('./', document.currentScript ? document.currentScript.src : location.href);   // /v2/
   const clip = (name) => new URL('../videos/menu-' + name, BASE).href;

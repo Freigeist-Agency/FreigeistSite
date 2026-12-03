@@ -1262,3 +1262,92 @@ html.contact-open { overflow: hidden; }
 .is-grid .show-more { --x: 0; --y: 0; --ax: 0; --ay: 0; translate: -50% 0; color: var(--void); mix-blend-mode: normal; }   /* (inside the moving grid box a colour flip has nothing under it to flip against) */
 /* (2026-12-01) the cards link to their case studies: the big pinned "featured work." over them lets clicks through */
 .motion .featured { pointer-events: none; }
+
+/* ---- the blog section (Figma 157:604, 2026-12-03), between "about" and the call to action. Figma's frame is
+   1512 x 850, centred on our 982 like the other frames (y + 66): "(blogs)" 20 px at 145 / 181, "the more you
+   know." 40 px at 203 / 204.6, "read all" 32 px underlined at 1313 / 205; the stories 546 x 416 at 274, 85
+   apart (the one in front at 205), running off both edges; under each, "story title." 24 px and "read length"
+   16 px right-aligned, 11.7 under the image. Black on the white page. v2.js moves the pieces up with the
+   scroll and the row sideways on a click. ---- */
+.bl-kicker, .bl-title, .bl-all, .bl-row {
+  --ax: 0.5; --ay: 0.5;
+  position: absolute; margin: 0;
+  left: calc(var(--ax) * (100% - var(--fw) * var(--u)) + var(--x) * var(--u));
+  top: calc(var(--ay) * (var(--vh) - 982 * var(--u)) + var(--y) * var(--u));
+  font-weight: 400; letter-spacing: -0.06em; line-height: normal; color: var(--void); white-space: nowrap;
+}
+.bl-kicker { --x: 145; --y: 181; font-size: max(12px, 20 * var(--u)); }
+.bl-title  { --x: 203; --y: 204.6; font-size: calc(40 * var(--u)); }
+.bl-all    { --x: 1313; --y: 205; font-size: max(14px, 32 * var(--u)); color: var(--void);
+  text-decoration: underline; text-decoration-thickness: 3.5%; text-underline-position: from-font; cursor: pointer; }
+/* the row spans the whole screen (the stories run off both edges); menu-style slots placed by v2.js */
+.bl-row { --x: 0; --ax: 0; --y: 274; left: 0; width: 100%; height: calc(470 * var(--u)); overflow: visible; }
+.bl-track { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.bl-link { display: block; color: inherit; text-decoration: none; cursor: pointer; }   /* (each story opens its post once it has an address) */
+.bl-card { position: absolute; left: 0; top: 0; width: calc(546 * var(--u)); will-change: transform; }
+.bl-img { width: 100%; height: calc(416 * var(--u)); overflow: hidden; background: #d9d9d9; }   /* (Figma's placeholder grey) */
+.bl-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* (2026-12-03, the cofounder: half the size, 12 / 8, and both tops 10 px under the image) */
+.bl-name, .bl-len { position: absolute; margin: 0; top: calc(416 * var(--u) + 10px); letter-spacing: -0.06em; line-height: normal; white-space: nowrap; }
+/* (2026-12-03, the cofounder: "story title." 24 and "read length" 16 (Figma 157:604) wherever they appear: here, the
+   blog posts' other stories and the blog page; the same on every screen) */
+.bl-name { left: 0; font-size: max(10px, 12 * var(--u)); }
+.bl-len  { right: 0; font-size: max(8px, 8 * var(--u)); }
+/* "click for more." (Figma 157:604 updated 2026-12-03: under the row, lined up with "read all": a white box flipping
+   colour, 142 x 40 at 1313 / 686.8, i.e. 478.8 under the row's top; 24 px): moves the row on by one */
+.bl-more {
+  position: absolute; left: calc(50% - 756 * var(--u) + 1313 * var(--u)); top: calc(478.8 * var(--u));
+  height: max(28px, 40 * var(--u)); padding: 0 calc(8 * var(--u));
+  /* (Figma's white box flipping colour shows black on the white page; inside the moving row a flip has nothing
+     under it to flip against, so it is drawn black directly) */
+  background: var(--void); color: #fff; border: 0; border-radius: 0;
+  font: inherit; font-size: max(14px, 24 * var(--u)); letter-spacing: -0.06em; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.bl-more:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
+html:not(.motion) .bl-kicker, html:not(.motion) .bl-title, html:not(.motion) .bl-all, html:not(.motion) .bl-row { position: static; margin: calc(20 * var(--u)); }
+/* phones (no Figma frame): the 820 canvas; stories 600 wide (440 tall), 40 apart, the one in front at 20 */
+@media (max-width: 767px) {
+  .bl-kicker { --x: 20; --y: 200; }
+  .bl-title  { --x: 20; --y: 230; font-size: calc(60 * var(--u)); }
+  .bl-all    { --x: 640; --y: 245; }
+  .bl-row    { --y: 330; height: calc(520 * var(--u)); }
+  .bl-card   { width: calc(600 * var(--u)); }
+  .bl-img    { height: calc(457 * var(--u)); }
+  .bl-name, .bl-len { top: calc(457 * var(--u) + 10px); }   /* (10 px under the image, as everywhere) */
+  .bl-more   { left: auto; right: calc(20 * var(--u)); top: calc(540 * var(--u)); }
+}
+
+/* ---- the industries strip in the home About section (2026-12-03, Figma 140:378: grey boxes 53 high, 21 apart, edge
+   to edge at 322, 77 above the services list): the About page's strip (about.css .ab-logos), white on black, running
+   right to left, a full set every 40 s; it rides with the list (v2.js), so it sits 77 above it (16 - 77 = -61 at rest) ---- */
+.ab-fields {
+  position: absolute; left: 0; right: 0;
+  top: calc(-61 * var(--u)); height: max(34px, 53 * var(--u));
+  overflow: hidden; pointer-events: none;
+}
+.ab-fields-track { display: flex; width: max-content; height: 100%; animation: ab-fields 40s linear infinite; }
+.ab-fields-copy { display: flex; height: 100%; }
+.ab-fields .ab-ind {
+  flex: none; display: flex; align-items: center; height: 100%; margin-right: calc(21 * var(--u));
+  padding: 0 calc(15 * var(--u)); background: var(--void); color: #fff;
+  font-size: max(14px, 24 * var(--u)); letter-spacing: -0.06em; line-height: 1; white-space: nowrap;
+}
+@keyframes ab-fields { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ab-fields-track { animation: none; } }
+html:not(.motion) .ab-fields { position: relative; top: 0; }
+
+/* (2026-12-03, the cofounder) the menu's text is plain white, no colour flip over the wordmark: the page names,
+   "menu." / "exit.", the email, the locations and the social links */
+.menu .m-item, .menu .m-word, .menu .m-exit, .menu .m-loc, .menu .m-mail, .menu .m-social, .menu .m-social a { mix-blend-mode: normal; color: #fff; }
+
+/* (2026-12-03, the cofounder: the home page's featured projects' labels as on the blog and portfolio pages) the
+   project's name 12 and its tags 8 (Figma scale, at least 10 / 8 px), both tops 10 px under the video
+   (--label-gap, read by shared-grid.js) */
+.work { --label-gap: 10px; }
+.work.is-grid .proj-name { font-size: max(10px, 12 * var(--u)); }
+.work.is-grid .proj-tags { font-size: max(8px, 8 * var(--u)); }
+
+/* (2026-12-03, Figma 210:106 updated) "our." and "scope." no longer flip colour: plain platinum, everywhere they show.
+   The skills: the word in focus (v2.js: is-focus, "direction." to start with) is plain white; the others keep flipping */
+.os-word { mix-blend-mode: normal; color: var(--platinum); }
+.os-skill.is-focus { mix-blend-mode: normal; color: #fff; }

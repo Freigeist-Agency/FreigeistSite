@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>blog · freigeist agency</title>
+  <!-- search and link previews (2026-12-03) -->
+  <meta name="description" content="stories from freigeist agency: brand, marketing, design and growth, from the work we do.">
+  <link rel="canonical" href="https://www.freigeist.agency/v2/blog/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="freigeist agency">
+  <meta property="og:title" content="blog · freigeist agency">
+  <meta property="og:description" content="stories from freigeist agency: brand, marketing, design and growth, from the work we do.">
+  <meta property="og:url" content="https://www.freigeist.agency/v2/blog/">
+  <meta property="og:image" content="https://www.freigeist.agency/v2/img/about-seq-01.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../images/favicon.png">
+  <link rel="stylesheet" href="../v2.css">
+  <link rel="stylesheet" href="../fred.css">
+  <link rel="stylesheet" href="../portfolio/portfolio.css">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body data-page="blog" class="blog-index">
+  <!-- the loader, as on the home page but without the counter (2026-11-30): the blurred icon brightens, then
+       lands on the navbar's logo block (loader.js; if the script never runs, CSS hides it after a few seconds) -->
+  <div class="loader" aria-hidden="true">
+    <img class="loader-icon" src="../img/loader-icon.svg" alt="" width="1434" height="1434">
+    <img class="loader-word" src="../img/loader-wordmark.svg" alt="" width="104" height="20">
+  </div>
+  <!-- The portfolio page (2026-11-30, Figma 244:108): the home page's featured projects on black, the same
+       mechanics (the project in focus is the big card, the others thin strips above and below; each card
+       height of scroll moves them all one place), looping endlessly: no footer. Navbar and menu as on every
+       v2 page. -->
+  <!-- the menu (Figma 1:3). The button opens it; it comes down from the top and pushes the whole
+       page down to make room. While open, scrolling moves the page previews in an endless
+       loop. Preview images and page addresses are placeholders until the real ones arrive. -->
+  <!-- navbar right (Figma 63:394): language and the menu button; both flip colour over the page.
+       "de" leads to the German version once it exists. -->
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">menu</button>
+  <nav class="menu" id="site-menu" aria-label="menu" inert>
+    <p class="m-loc">remote<br>nbo<br>cgn</p>
+    <a class="m-mail" href="mailto:sema@freigeist.agency">sema@freigeist.agency</a>
+    <p class="m-social"><a>instagram.</a><br><a>linkedin.</a><br><a>x.</a></p>
+    <div class="m-slider" aria-label="pages"></div>
+    <p class="m-name" aria-live="polite">home</p>
+    <p class="m-word" aria-hidden="true">menu.</p>
+    <button class="m-exit" type="button">exit.</button>
+  </nav>
+
+  <main class="stage">
+    <!-- the brand guidelines' line elements, as on every v2 page (shared-lines.js), behind the cards -->
+    <svg class="lines" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <!-- the blog (2026-12-03): the posts as the portfolio page shows the projects (the live home page's grid, looping
+         without end; ../portfolio/portfolio.js), on the white page: each post's image, its title and read length.
+         To add a post, add its three lines here (and its folder). -->
+    <h1 class="bc-title">blog.</h1>
+    <div class="pf-work">
+      <a class="proj proj-1" style="--i: 0" href="story-1/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-01.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 0">story title.</p>
+      <p class="proj-tags" style="--i: 0">read length</p>
+
+      <a class="proj proj-2" style="--i: 1" href="story-2/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-03.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 1">story title.</p>
+      <p class="proj-tags" style="--i: 1">read length</p>
+
+      <a class="proj proj-3" style="--i: 2" href="story-3/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-05.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 2">story title.</p>
+      <p class="proj-tags" style="--i: 2">read length</p>
+
+      <a class="proj proj-4" style="--i: 3" href="story-4/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-07.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 3">story title.</p>
+      <p class="proj-tags" style="--i: 3">read length</p>
+
+      <a class="proj proj-5" style="--i: 4" href="story-5/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-09.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 4">story title.</p>
+      <p class="proj-tags" style="--i: 4">read length</p>
+
+      <a class="proj proj-6" style="--i: 5" href="story-6/" aria-label="this is the title of todays blog."><img class="proj-img" src="../img/about-seq-11.jpg" alt="" decoding="async"></a>
+      <p class="proj-name" style="--i: 5">story title.</p>
+      <p class="proj-tags" style="--i: 5">read length</p>
+    </div>
+
+    <!-- the navbar's left element (Figma 63:394), already in its nav shape on this page -->
+    <svg class="logo-block" viewBox="0 0 491 50" preserveAspectRatio="none" role="img" aria-label="freigeist"><a href="../"><path fill="#fff" d="M491 50H62.6738L60.5615 28.0742L60.5254 27.6943L60.249 27.4365L50.6318 18.4453L50.1553 18L49.4854 18.1631L27.4043 23.5283L26.8457 23.6641L26.5068 24.2354L11.2227 50H0V0H491V50ZM58.6934 28.5869C58.7739 30.6143 59.1595 40.3198 59.5439 50H17.9385L28.7334 26.0488C29.9322 25.743 48.3271 21.0498 49.4717 20.7578C50.3781 21.5273 58.1634 28.137 58.6934 28.5869ZM48.1455 43.7949L55.5469 40.8955V35.376L48.1455 43.7949ZM32.8896 38.6484L44.6562 43.418L34.8105 31.9072L32.8896 38.6484Z"/></a></svg>
+  </main>
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script src="../../js/vendor/gsap/3.15.0/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="../shared-lines.js"></script>
+  <script src="../shared-logo.js"></script>
+  <script src="../shared-grid.js"></script>
+  <script src="../portfolio/portfolio.js"></script>
+  <script src="../menu.js"></script>
+  <script src="../loader.js"></script>
+  <script src="../fred.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "freigeist agency blog",
+  "url": "https://www.freigeist.agency/v2/blog/",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "freigeist agency",
+    "url": "https://www.freigeist.agency/"
+  },
+  "blogPost": [
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-1/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-01.jpg"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-2/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-03.jpg"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-3/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-05.jpg"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-4/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-07.jpg"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-5/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-09.jpg"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "this is the title of todays blog.",
+      "url": "https://www.freigeist.agency/v2/blog/story-6/",
+      "image": "https://www.freigeist.agency/v2/img/about-seq-11.jpg"
+    }
+  ]
+}
+  </script>
+</body>
+</html>

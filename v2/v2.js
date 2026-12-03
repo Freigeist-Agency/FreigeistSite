@@ -235,7 +235,7 @@
   function build() {
     if (tl) { tl.scrollTrigger.kill(); tl.kill(); }
     readProjects();
-    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, ...(pf0 ? [pf0] : []), '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.st-help', '.st-big', '.st-video', '.st-copy', '.st-services', '.stat', '.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap', '.cta-video', '.cta-sub', '.cta-click', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', ...locExtras, '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
+    gsap.set(['.logo-block', '.scroll-hint', '.wm', ...we, ...(pf0 ? [pf0] : []), '.bg-video', '.featured', '.work', ...projs, '.os-our', '.os-scope', '.os-video', '.os-logos', '.ws-word', '.st-help', '.st-big', '.st-video', '.st-copy', '.st-services', '.stat', '.ab-list', '.ab-fields', '.ab-text', '.ab-about', '.bl-kicker', '.bl-title', '.bl-all', '.bl-row', '.cta-video', '.cta-sub', '.cta-click', '.loc-globe', '.loc-word', '.loc-place', '.loc-info', ...locExtras, '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
     gsap.set([...projs, ...names, ...tags], { clearProps: 'transform,clipPath,opacity' });   // (the project grid sets these)
     gsap.set('.end-video', { clearProps: 'width,height,left,top' });   // the footer shrink sets these
     gsap.set('.os-shade', { clearProps: 'opacity' });                  // our. scope. darkening
@@ -307,11 +307,86 @@
     // Figma baseline 235.6). The leftover "we", "portfolio" and video keep rising at their
     // parallax speeds, at least far enough to be off the top by the end.
     const d6 = vh + 10 * u - (oy + 168 * u);
-    const s6 = s5 + d5 + hold;
+    // (2026-12-03, the cofounder: the statement and the statistics come before the featured projects. The
+    // hero's leftovers ("we", the small video) keep their parallax exit over the same two stretches as before,
+    // from s5 and sLeft2; the statement rises in meanwhile, and "featured work." follows the statistics.)
+    const sLeft2 = s5 + d5 + hold;
     const featTop = (vh - 982 * u) + 704.4 * u;                    // where it landed (bottom edge)
     const featUp = -48 * u - featTop;                              // to its top spot
     const textUp = Math.max(rText * d6, rText * (exit - d5));      // whichever takes it further
     const videoUp = Math.max(rVideo * d6, vh + 10 * u - rVideo * d5);
+
+    // ---- the statement (Figma 102:6) -> stretched -> full video -> statistics, now straight after the shrink ----
+    // the statement rises in at scroll speed from just below the screen to its spots, "(we help you to)" (114)
+    // first; it starts late enough that it lands only once the leftover "we" (rising slower, rText) has cleared
+    // its top by 40
+    const statement = ['.st-help', '.st-big', '.st-video', '.st-copy', '.st-services'];
+    const dSt = vh + 10 * u - (oy + 114 * u);
+    const weBottom = Math.max(...we.map((s) => { const e = document.querySelector(s); return e.offsetTop + e.offsetHeight; })) - (d2 + d3);
+    const tLand = Math.max(dSt, (weBottom - (oy + 74 * u)) / rText);
+    // (2026-12-03, the cofounder: more space above it, first 3 x, then half that: 1.5 x) the gap between the leaving "we" and "(we help you
+    // to)" as it first comes up the bottom of the screen is made 1.5 x what the rule above gave: "we"'s bottom along its
+    // exit (rText over d5, still over the hold, then textUp over d6) is searched for the point where it is that far up
+    const weAt = (t) => weBottom - rText * Math.min(t, d5) - (t > d5 + hold ? textUp * Math.min(1, (t - d5 - hold) / d6) : 0);
+    const enterY = vh + 10 * u;                                      // "(we help you to)" just below the screen
+    const GAPK = 1.5;
+    const gap0 = enterY - weAt(tLand - dSt);
+    let tEnter = tLand - dSt;
+    { let lo = tEnter, hi = d5 + hold + d6;
+      if (enterY - weAt(hi) <= GAPK * gap0) tEnter = hi;
+      else { for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (enterY - weAt(mid) < GAPK * gap0) lo = mid; else hi = mid; } tEnter = hi; } }
+    const sSt = s5 + tEnter;
+    // statement -> stretched video (Figma 137:191): the video grows from 1001 x 279 to fill the
+    // width (24 from the left, 20 from the right) and 723 high, its top moving up 8; at the same
+    // time, parallax: the big lines (and "(we help you to)") rise 172, the paragraph only 103.
+    // The video box itself grows (not a scale), so a real video fills it instead of stretching.
+    const sStr = sSt + dSt + hold;
+    const dStr = 400 * u;
+    const vidEl = document.querySelector('.st-video');
+    const vidW0 = vidEl.offsetWidth, vidH0 = vidEl.offsetHeight;   // measured once per build
+    const vidW1 = document.querySelector('.stage').clientWidth - (small ? 40 : 44) * u;
+    const vidH1 = vidH0 * 723 / 279;
+    // stretched -> full video (Figma 138:203): the text scrolls up and off the top at scroll
+    // speed; the video rises a little slower (parallax), grows to 826 high and settles 22 from
+    // both sides and 68 from the top of the frame (phone: same shape, centred in the frame).
+    // The step lasts as long as the lowest text needs to clear the top.
+    const textOut = [['.st-big', -358], ['.st-copy', -103], ['.st-help', -172]].map(([s, dy]) => {
+      const el = document.querySelector(s);                         // layout box, no transforms
+      return el.offsetTop + el.offsetHeight + dy * u + 10 * u;
+    });
+    const vidTopNow = vidEl.offsetTop - 8 * u;                       // where the stretch left it
+    const vidH2 = small ? vidW1 * 826 / 1468 : 826 * u;
+    const vidTop2 = small ? oy + (982 * u - vidH2) / 2 : oy + 68 * u;
+    const sFull = sStr + dStr + hold;
+    const dFull = Math.max(...textOut, vidTopNow - vidTop2);
+    // full video -> statistics (Figma 138:211): first the video zooms to fill the whole screen;
+    // once the zoom is complete, a black overlay fades in to 70% and the three statistics fade
+    // in over it (fade starts after the zoom, agreed 2026-11-20).
+    const Wst = document.querySelector('.stage').clientWidth;
+    // "services" waits off the left edge until the stretch. On phones it sits at the left margin with its
+    // baseline on the paragraph's last baseline (2026-11-30, as the old process section's "services"): both
+    // baselines 0.9215 em under their line tops (Arial; the paragraph's line-height 1.15, the link's normal)
+    const stSvc = document.querySelector('.st-services');
+    if (stSvc) {
+      if (small) {
+        const cp = document.querySelector('.st-copy'), fs1 = parseFloat(getComputedStyle(cp).fontSize), fs2 = parseFloat(getComputedStyle(stSvc).fontSize);
+        const lastBase = cp.offsetTop + cp.offsetHeight - 0.2285 * fs1;
+        document.documentElement.style.setProperty('--sts-y', ((lastBase - 0.9215 * fs2 - (vh - 982 * u) / 2) / u).toFixed(2));
+      }
+      gsap.set(stSvc, { x: -Wst });
+    }
+    const sZoom = sFull + dFull + hold;
+    const dZoom = 400 * u;
+    const sFade = sZoom + dZoom;
+    const dFade = 300 * u;
+    // statistics -> featured (2026-12-03): straight after the fade, the whole statistics screen (the video
+    // with the overlay and the numbers inside it) scrolls up at scroll speed while "featured work." rises in
+    // right under its bottom edge (10 below); then, as the projects rise, the video carries on off the top
+    const sFin = sFade + dFade;
+    const feEl = document.querySelector('.featured');
+    const feGlyphTop = feEl.offsetTop + (0.8465 - 0.716) * parseFloat(getComputedStyle(feEl).fontSize);
+    const dFin = Math.max(1, vh + 10 * u - feGlyphTop);
+    const s6 = sFin + dFin + hold;
     // through the projects (Figma 140:364): each step, the card in focus folds into the nearest
     // strip above, the first strip below opens into the card, and every other strip moves up
     // one place. One card height of scroll per project.
@@ -376,69 +451,18 @@
     // scrolling back up (2026-11-29) the words leave first, a little after the move's end, and only a
     // short stretch later does "our. scope." start sliding back down: the way out mirrors the way in
     const sSkillsOut = sUp + dUp + 0.15 * vh;
-    // then the call to action (Figma 145:531, back on 2026-11-29): "our. scope.", the skills and the
-    // logos go, the video shrinks into its 827 x 593 box at 343 / 197.5 (one screen width of scroll),
-    // "to get started." and "(click me)" come in halfway; after a pause to read it, the section leaves
-    const sClick = sUp + dUp + 0.9 * vh, dClick = Wos;
-    const sOSx = hasOS ? sClick + dClick + wsRead : sOS;
+    // then the section leaves (2026-12-03, the cofounder: no more call to action shrinking into a box after it): the
+    // full-screen video, with "our. scope.", the skills and the logos inside it, scrolls straight up and away while
+    // "about" rises in under it
+    const sClick = sUp + dUp + 0.9 * vh;
+    const sOSx = hasOS ? sClick : sOS;
     const dOSx = hasOS ? Math.max(osBottom, vh) + 10 * u : 0;
-    // the statement follows the call to action's box: both move at scroll speed, so the gap between the
-    // box's bottom and "(we help you to)" stays the same while both are on screen (half of what it was
-    // when it started once the box's bottom passed the middle of the screen, 2026-11-22)
-    const boxBottom = (vh - 982 * u) / 2 + (small ? 214 + 560 : 197.5 + 593) * u;
-    const gapWas = vh + 10 * u - boxBottom + Math.max(0, Math.max(osBottom, vh) - vh / 2);
-    const sSt = hasOS ? sOSx + Math.max(0, gapWas / 2 - (vh + 10 * u - boxBottom)) : sOS;
-    const dSt = vh + 10 * u - (oy + 114 * u);
-    const statement = ['.st-help', '.st-big', '.st-video', '.st-copy', '.st-services'];
-    // statement -> stretched video (Figma 137:191): the video grows from 1001 x 279 to fill the
-    // width (24 from the left, 20 from the right) and 723 high, its top moving up 8; at the same
-    // time, parallax: the big lines (and "(we help you to)") rise 172, the paragraph only 103.
-    // The video box itself grows (not a scale), so a real video fills it instead of stretching.
-    const sStr = Math.max(sSt + dSt, sOSx + dOSx) + hold;
-    const dStr = 400 * u;
-    const vidEl = document.querySelector('.st-video');
-    const vidW0 = vidEl.offsetWidth, vidH0 = vidEl.offsetHeight;   // measured once per build
-    const vidW1 = document.querySelector('.stage').clientWidth - (small ? 40 : 44) * u;
-    const vidH1 = vidH0 * 723 / 279;
-    // stretched -> full video (Figma 138:203): the text scrolls up and off the top at scroll
-    // speed; the video rises a little slower (parallax), grows to 826 high and settles 22 from
-    // both sides and 68 from the top of the frame (phone: same shape, centred in the frame).
-    // The step lasts as long as the lowest text needs to clear the top.
-    const textOut = [['.st-big', -358], ['.st-copy', -103], ['.st-help', -172]].map(([s, dy]) => {
-      const el = document.querySelector(s);                         // layout box, no transforms
-      return el.offsetTop + el.offsetHeight + dy * u + 10 * u;
-    });
-    const vidTopNow = vidEl.offsetTop - 8 * u;                       // where the stretch left it
-    const vidH2 = small ? vidW1 * 826 / 1468 : 826 * u;
-    const vidTop2 = small ? oy + (982 * u - vidH2) / 2 : oy + 68 * u;
-    const sFull = sStr + dStr + hold;
-    const dFull = Math.max(...textOut, vidTopNow - vidTop2);
-    // full video -> statistics (Figma 138:211): first the video zooms to fill the whole screen;
-    // once the zoom is complete, a black overlay fades in to 70% and the three statistics fade
-    // in over it (fade starts after the zoom, agreed 2026-11-20).
-    const Wst = document.querySelector('.stage').clientWidth;
-    // "services" waits off the left edge until the stretch. On phones it sits at the left margin with its
-    // baseline on the paragraph's last baseline (2026-11-30, as the old process section's "services"): both
-    // baselines 0.9215 em under their line tops (Arial; the paragraph's line-height 1.15, the link's normal)
-    const stSvc = document.querySelector('.st-services');
-    if (stSvc) {
-      if (small) {
-        const cp = document.querySelector('.st-copy'), fs1 = parseFloat(getComputedStyle(cp).fontSize), fs2 = parseFloat(getComputedStyle(stSvc).fontSize);
-        const lastBase = cp.offsetTop + cp.offsetHeight - 0.2285 * fs1;
-        document.documentElement.style.setProperty('--sts-y', ((lastBase - 0.9215 * fs2 - (vh - 982 * u) / 2) / u).toFixed(2));
-      }
-      gsap.set(stSvc, { x: -Wst });
-    }
-    const sZoom = sFull + dFull + hold;
-    const dZoom = 400 * u;
-    const sFade = sZoom + dZoom;
-    const dFade = 300 * u;
-    // statistics -> about (Figma 140:391), straight after the fade with no pause: the whole
-    // statistics screen (video with the overlay and the numbers inside it) scrolls up and away
-    // while the about frame comes up right behind it, at scroll speed like a normal page.
-    // The services list rides exactly 20px below the video's bottom edge the whole way
-    // (agreed 2026-11-20): it ends at 16 from the top, so the video ends 20 - 16 above the top.
-    const sAb = sFade + dFade;
+    // about (Figma 140:391): the services list rises from 20 below the screen to 16 from the top at scroll speed, so it
+    // rides exactly 20 under the full-screen video's bottom edge as both go up (as it did under the statistics until
+    // 2026-12-03); the paragraph and "about" faster (parallax, below). Without our. scope. (older copies of this page)
+    // it follows the projects.
+    // (Figma 140:378: the strip 25 under the video's bottom edge, the list 102: About starts 82 later than the video)
+    const sAb = hasOS ? sOSx + 82 * u : sOSx;
     const dAb = vh + 20 - 16 * u;
     // Figma 140:378 is the midpoint of this step: the list at 312, just under the video, and
     // the paragraph at 640 (it ends at 75, the list at 16). So the paragraph, and the photo and
@@ -446,8 +470,8 @@
     // The numbers stay fully visible and leave with the video, clipped by it (Figma shows them
     // gone at that point, but they are not to fade, agreed 2026-11-20).
     const kAb = (640 - 75) / (312 - 16);
-    const aboutLead = ['.ab-text', '.ab-photo', '.ab-about'];
-    const about = ['.ab-list', '.ab-text', '.ab-photo', '.ab-about'];
+    const aboutLead = ['.ab-text', '.ab-about'];          // (2026-12-03: the partner photos were removed)
+    const about = ['.ab-list', '.ab-text', '.ab-about'];
     // about -> lead strategist (Figma 140:401): the text stays; the photo rises 330 (937 -> 607)
     // at scroll speed, and its caption rides with the photo's top while fading in.
     const sPh = sAb + dAb + hold;
@@ -456,21 +480,27 @@
     // column rises 385 at scroll speed: the photo in focus moves up to the upper spot (222), the
     // one already there keeps going off the top, the next partner rises into the lower spot
     // (607); the captions cross-fade (old out in the first 40%, new in during the last 40%).
-    const caps = [...document.querySelectorAll('.ab-cap')];
+    // (2026-12-03, the cofounder: the partner photos and captions were removed; only the text stays, so there are
+    // no partner steps: the pause above (the word fill's end) leads straight on to the blog section)
     const dPt = 385 * u;
     const sPt = sPh + dPh + hold;
-    const ptSteps = caps.length - 1;
+    const ptSteps = 0;
     // last partner -> call to action (Figma 154:602): the whole about section (list, paragraph, photos,
     // captions, "about") scrolls up and away while the video with "(click me)" rises in right behind it,
     // one screen at scroll speed. (The process steps, "examine." to "manage.", that came between them
     // until 2026-11-30 were removed.)
-    const aboutAll = ['.ab-list', '.ab-text', '.ab-photo', '.ab-about', '.ab-cap'];
+    const aboutAll = ['.ab-list', '.ab-fields', '.ab-text', '.ab-about'];
+    // about -> the blog section (Figma 157:604, 2026-12-03): "about" scrolls up and away while the blog section rises
+    // in right behind it, one screen at scroll speed; a pause to look at it; then it leaves as the call to action
+    // rises in (as "about" used to)
+    const blog = ['.bl-kicker', '.bl-title', '.bl-all', '.bl-row'];
+    const sBlog = sPt, dBlog = vh + 10 * u;
     const cta = ['.cta-video', '.cta-sub', '.cta-click'];
     const growScale = small ? 820 / 780 : 1195 / 815;
     const Wpg = document.querySelector('.stage').clientWidth;
-    const sCta = sPt + ptSteps * (dPt + hold);
+    const sCta = sBlog + dBlog + hold;
     const dCta = vh + 10 * u;
-    const lastStep = aboutAll;
+    const lastStep = blog;
     // call to action -> grown (Figma 157:604): the video scales up around its centre from 815
     // to 1195 wide (x 1.466; on phones only enough to fill the width). The text stays, and the
     // page stays white (Figma shows it grey there; no darkening, agreed 2026-11-20).
@@ -529,15 +559,16 @@
     frames.scopeZoom = sAB + 0.5 * dAB;         // halfway into the zoom (Figma 210:66 or so)
     frames.scopeEnd = sFill + hold / 2 + 0.3 * wsRead;   // Figma 152:537, the words in
     frames.skills = sUp + dUp + 0.3 * vh;                 // Figma 210:106, the skills in
-    frames.clickme = sClick + dClick + wsRead / 2;        // Figma 145:531, the call to action
+    frames.clickme = sClick;                             // (2026-12-03: no call to action any more; where the section leaves)
     frames.statement = sStr - hold / 2;
     frames.stretch = sFull - hold / 2;
     frames.full = sZoom - hold / 2;
-    frames.stats = sAb;                         // the fade's end (no pause: the next step starts here)
+    frames.stats = sFin;                        // the fade's end (no pause: the next step starts here)
     frames.about = sPh - hold / 2;
     // partner1..partner4 = that partner in the lower spot (partner1 is Figma 140:401, partner2 145:451)
     for (let k = 0; k <= ptSteps; k++) frames['partner' + (k + 1)] = sPt - hold / 2 + k * (dPt + hold);
     frames.lead = frames.partner1;
+    frames.blog = sBlog + dBlog + hold / 2;     // Figma 157:604, the blog section
     frames.cta = sGrow - hold / 2;
     frames.grow = sLoc - hold / 2;
     frames.locations = sEnd - hold / 2;
@@ -594,17 +625,43 @@
     tl.to(frei, { x: freiEnd, duration: (freiEnd - 146 * u) * 157 / 146 }, s3)
       // a transform (scale), not width/height, so the shrink costs no layout work per frame
       .fromTo('.bg-video', { scale: 1 }, { scale: 0.5, duration: d4 }, s4)
-      // featured work enters; everything above it moves up at its own speed and leaves (parallax)
-      .fromTo('.featured', { y: featStart }, { y: 0, duration: featDur }, s5)
+      // everything above moves up at its own speed and leaves (parallax), while the statement rises in
+      // (2026-12-03: the statement and statistics now come here, before the featured projects)
       .to(we, { y: -(d2 + d3) - rText * d5, duration: d5 }, s5)
       .to(pfT, { y: -rText * d5, duration: d5 }, s5)
       .to('.bg-video', { y: -rVideo * d5, duration: d5 }, s5)
-      // featured -> first project (the whole group of projects rises as one)
+      .to(we, { y: -(d2 + d3) - rText * d5 - textUp, duration: d6 }, sLeft2)
+      .to(pfT, { y: -rText * d5 - textUp, duration: d6 }, sLeft2)
+      .to('.bg-video', { y: -rVideo * d5 - videoUp, duration: d6 }, sLeft2)
+      // the statement rises in; then stretched video, full video, statistics. Each statement piece moves on its
+      // own (not inside one moving box), so the paragraph's colour flip still sees the white page and the video.
+      .fromTo(statement, { y: dSt }, { y: 0, duration: dSt }, sSt)
+      // statement -> stretched video
+      .to('.st-help', { y: -172 * u, duration: dStr }, sStr)
+      // the big lines (Figma 137:191 as updated 2026-11-30): from 56 / 129 to 10 / -229
+      .to('.st-big', { x: (small ? 0 : -46) * u, y: -358 * u, duration: dStr }, sStr)   // (phones: no sideways move, it would leave the screen)
+      .to(['.st-copy', '.st-services'], { y: -103 * u, duration: dStr }, sStr)
+      // "services" (Figma 137:191, 2026-11-30) slides in from the left while the video stretches
+      .fromTo('.st-services', { x: -Wst }, { x: 0, duration: dStr, ease: 'sine.inOut', immediateRender: false }, sStr)
+      .to(vidEl, { y: -8 * u, duration: dStr }, sStr)
+      .fromTo(vidEl, { width: vidW0, height: vidH0 }, { width: vidW1, height: vidH1, duration: dStr, immediateRender: false }, sStr)
+      // stretched -> full video
+      .to('.st-help', { y: -172 * u - dFull, duration: dFull }, sFull)
+      .to('.st-big', { y: -358 * u - dFull, duration: dFull }, sFull)
+      .to(['.st-copy', '.st-services'], { y: -103 * u - dFull, duration: dFull }, sFull)
+      .to(vidEl, { x: (small ? 0 : -2) * u, y: vidTop2 - vidEl.offsetTop, height: vidH2, duration: dFull }, sFull)
+      // full video -> statistics
+      .to(vidEl, { x: -vidEl.offsetLeft, y: -vidEl.offsetTop, width: Wst, height: vh, duration: dZoom }, sZoom)
+      .fromTo('.st-shade', { opacity: 0 }, { opacity: 0.7, duration: dFade, immediateRender: false }, sFade)
+      .fromTo('.stat', { opacity: 0 }, { opacity: 1, duration: dFade, immediateRender: false }, sFade)
+      // statistics -> featured: the video (numbers inside) scrolls up, "featured work." rises in under it
+      .to(vidEl, { y: -vidEl.offsetTop - dFin, duration: dFin }, sFin)
+      .fromTo('.featured', { y: dFin }, { y: 0, duration: dFin }, sFin)
+      // featured -> first project (the whole group of projects rises as one); the video carries on off the top,
+      // faster than "featured work." moves up to its top spot, so it never covers it
       .fromTo('.work', { y: d6 }, { y: 0, duration: d6 }, s6)
       .to('.featured', { y: featUp, duration: d6 }, s6)
-      .to(we, { y: -(d2 + d3) - rText * d5 - textUp, duration: d6 }, s6)
-      .to(pfT, { y: -rText * d5 - textUp, duration: d6 }, s6)
-      .to('.bg-video', { y: -rVideo * d5 - videoUp, duration: d6 }, s6);
+      .to(vidEl, { y: -vidEl.offsetTop - dFin - (vh + 10 * u), duration: d6 }, s6);
 
     // project k -> k+1: every project moves one place up; the labels cross-fade (old out in
     // the first 40% of the step, new in during the last 40%, so they never overlap)
@@ -629,49 +686,16 @@
       .fromTo('.os-shade', { opacity: 0 }, { opacity: 0.6, duration: 0.25 * dAB, ease: 'sine.inOut', immediateRender: false }, sAB + 0.75 * dAB)
       .set('.os-video', { clipPath: 'none' }, sFill)           // the 'i' covers the screen: no cut needed
       .to(['.os-video', '.ws-word'], { y: `-=${dOSx}`, duration: dOSx }, sOSx)   // (the words and logos are inside the video)
-      .fromTo(statement, { y: dSt }, { y: 0, duration: dSt }, sSt)
-      // statement -> stretched video
-      .to('.st-help', { y: -172 * u, duration: dStr }, sStr)
-      // the big lines (Figma 137:191 as updated 2026-11-30): from 56 / 129 to 10 / -229
-      .to('.st-big', { x: (small ? 0 : -46) * u, y: -358 * u, duration: dStr }, sStr)   // (phones: no sideways move, it would leave the screen)
-      .to(['.st-copy', '.st-services'], { y: -103 * u, duration: dStr }, sStr)
-      // "services" (Figma 137:191, 2026-11-30) slides in from the left while the video stretches
-      .fromTo('.st-services', { x: -Wst }, { x: 0, duration: dStr, ease: 'sine.inOut', immediateRender: false }, sStr)
-      .to(vidEl, { y: -8 * u, duration: dStr }, sStr)
-      .fromTo(vidEl, { width: vidW0, height: vidH0 }, { width: vidW1, height: vidH1, duration: dStr, immediateRender: false }, sStr)
-      // stretched -> full video
-      .to('.st-help', { y: -172 * u - dFull, duration: dFull }, sFull)
-      .to('.st-big', { y: -358 * u - dFull, duration: dFull }, sFull)
-      .to(['.st-copy', '.st-services'], { y: -103 * u - dFull, duration: dFull }, sFull)
-      .to(vidEl, { x: (small ? 0 : -2) * u, y: vidTop2 - vidEl.offsetTop, height: vidH2, duration: dFull }, sFull)
-      // full video -> statistics
-      .to(vidEl, { x: -vidEl.offsetLeft, y: -vidEl.offsetTop, width: Wst, height: vh, duration: dZoom }, sZoom)
-      .fromTo('.st-shade', { opacity: 0 }, { opacity: 0.7, duration: dFade, immediateRender: false }, sFade)
-      .fromTo('.stat', { opacity: 0 }, { opacity: 1, duration: dFade, immediateRender: false }, sFade)
-      // statistics -> about
-      .to(vidEl, { y: -vidEl.offsetTop - dAb, duration: dAb }, sAb)  // numbers ride inside it
+      // our. scope. -> about (2026-12-03: about rises in behind the call to action's box, where the statement did)
       .fromTo('.ab-list', { y: dAb }, { y: 0, duration: dAb }, sAb)
-      .fromTo(aboutLead, { y: kAb * dAb }, { y: 0, duration: dAb }, sAb)
-      // about -> lead strategist
-      .to('.ab-photo', { y: -dPh, duration: dPh }, sPh)
-      .fromTo(caps[0], { y: dPh, opacity: 0 }, { y: 0, opacity: 1, duration: dPh, immediateRender: false }, sPh);
-
-    // partner k -> k+1. Each photo has its own path, n places from the one in focus:
-    // n = 0 the lower spot (607), n = -1 the upper spot (222), n <= -2 fully above the top of
-    // the screen (on tall screens there is room above the frame, so "off the frame" is not
-    // enough), n > 0 waiting below, 385 apart. Photo j's CSS spot is 937 + 385 j (frame units).
-    const photoEls = [...document.querySelectorAll('.ab-photo')];
-    const offTop = -(vh - 982 * u) / u - 359 - 20;                  // frame y just above the screen
-    const slotY = (n) => (n === 0 ? 607 : n === -1 ? 222 : n <= -2 ? offTop : 607 + 385 * n);
-    const photoY = (j, n) => ({ y: (slotY(n) - (937 + 385 * j)) * u });
-    for (let k = 0; k < ptSteps; k++) {
-      const at = sPt + k * (dPt + hold);
-      photoEls.forEach((el, j) => tl.fromTo(el, photoY(j, j - k), { ...photoY(j, j - k - 1), duration: dPt, immediateRender: false }, at));
-      tl
-        .to(caps[k], { opacity: 0, duration: dPt * 0.4 }, at)
-        .fromTo(caps[k + 1], { opacity: 0 }, { opacity: 1, duration: dPt * 0.4, immediateRender: false }, at + dPt * 0.6);
-    }
-    // last partner -> call to action
+      // the strip, 77 above the list: it waits as far below the screen as the list and starts 77 earlier, so it moves
+      // in step with it the whole way
+      .fromTo('.ab-fields', { y: dAb + 77 * u }, { y: 0, duration: dAb + 77 * u }, sAb - 77 * u)
+      .fromTo(aboutLead, { y: kAb * dAb }, { y: 0, duration: dAb }, sAb);
+    // about -> the blog section
+    tl.to(aboutAll, { y: `-=${dBlog}`, duration: dBlog }, sBlog)
+      .fromTo(blog, { y: dBlog }, { y: 0, duration: dBlog }, sBlog);
+    // the blog section -> call to action
     tl.to(lastStep, { y: `-=${dCta}`, duration: dCta }, sCta)
       .fromTo(cta, { y: dCta }, { y: 0, duration: dCta }, sCta)
       // call to action -> grown: a transform (scale), so no layout work per frame
@@ -693,7 +717,7 @@
     buildLines({ W: document.querySelector('.stage').clientWidth, vh, u, small, total,
       // drawing starts as the hero video starts to shrink; the lines end under the footer, which
       // rises from sEnd; back in fully as the statement video leaves
-      startScroll: s4, endScroll: sEnd, hideFrom: sZoom, hideTo: sAb + dAb - 150 * u });
+      startScroll: s4, endScroll: sEnd, hideFrom: sZoom, hideTo: s6 + 0.5 * d6 });   // (2026-12-03: while the statistics video covers the screen)
     if (hasOS) {
     // the placeholder logos under "our. scope.": the row runs right to left, endlessly, while that
     // frame shows. Enough copies to cover the screen plus one; the track slides from 0 to -1 copy
@@ -732,20 +756,10 @@
           onLeave: () => setSkillsLive(false), onEnterBack: () => setSkillsLive(skillsShown) }),
         ScrollTrigger.create({ start: sSkillsOut, onEnter: showSkills, onLeaveBack: hideSkills }),
       ];
-      // the call to action: the words, skills and logos go first, the video shrinks into its box,
-      // "to get started." and "(click me)" rise in halfway (their swap layer; the same moves as the
-      // old workshops frames' last step)
-      const ox5 = (Wos - 1512 * u) / 2, oy5 = (vh - 982 * u) / 2;
-      const box = small ? { x: 20 * u, y: oy5 + 214 * u, w: 780 * u, h: 560 * u }
-                        : { x: ox5 + 343 * u, y: oy5 + 197.5 * u, w: 827 * u, h: 593 * u };
+      // (2026-12-03: the call to action that followed, the video shrinking into a box with "to get started." and
+      // "(click me)", was removed; those words stay hidden)
       gsap.set('.ws-word-4 .ws-swap', { yPercent: 105 });
-      tl.fromTo('.os-word .ws-swap', { yPercent: 0 }, { yPercent: -105, duration: 0.12 * dClick, ease: 'power2.in', immediateRender: false }, sClick + 0.1 * dClick)
-        .to(['.os-skill', '.os-logos'], { autoAlpha: 0, duration: 0.2 * dClick }, sClick)
-        .to('.os-video', { width: box.w, height: box.h, x: box.x, y: box.y, duration: dClick, ease: 'sine.inOut' }, sClick)
-        .fromTo('.ws-word-4 .ws-swap', { yPercent: 105 }, { yPercent: 0, duration: 0.12 * dClick, ease: 'power2.out', immediateRender: false }, sClick + 0.5 * dClick);
-      // "(click me)" takes clicks only while it shows
-      if (wsLive) wsLive.kill();
-      wsLive = ScrollTrigger.create({ start: sClick + 0.62 * dClick, end: sOSx + 0.3 * dOSx, toggleClass: { targets: '.ws-click', className: 'is-live' } });
+      if (wsLive) { wsLive.kill(); wsLive = null; }
     }   // (hasOS)
     lineReveal(vh);
     // the big statement lines move as "our. scope." (2026-11-30): each line rises out of its own mask (0.9 s,
@@ -809,7 +823,7 @@
       onToggle: (self) => (self.isActive ? osV.play().catch(() => {}) : osV.pause()),
     });
     stPlay = ScrollTrigger.create({
-      start: sSt, end: sAb + dAb,
+      start: sSt, end: s6 + d6,                // (2026-12-03: until it has gone off the top above the projects)
       onToggle: (self) => (self.isActive ? stVid.play().catch(() => {}) : stVid.pause()),
     });
     projPlays.forEach((p) => p.kill());
@@ -896,7 +910,7 @@
     skillBtns.forEach((b) => b.classList.toggle('is-live', on));
     const v = document.querySelector('.os-video');
     if (v) v.classList.toggle('is-link', on);
-    if (!on) openSkill(null);
+    openSkill(on ? skillPinned : null);
   }
   function showSkills() {
     if (skillsShown) return;
@@ -910,17 +924,20 @@
     skillsIntro.timeScale(1.8).reverse();
     setSkillsLive(false);
   }
-  let skillClose = 0, skillOpen = null;
+  // (2026-12-03, Figma 210:106 updated) one word is in focus at a time: white, no colour flip, its list showing.
+  // "direction." starts in focus; a click (a tap) puts another in focus and it stays; hovering only previews.
+  let skillClose = 0, skillOpen = null, skillPinned = skillBtns[0] ? skillBtns[0].dataset.skill : null;
   function openSkill(k) {
     clearTimeout(skillClose);
     skillOpen = k;
-    skillBtns.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.skill === k)));
+    skillBtns.forEach((b) => { const on = b.dataset.skill === k; b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-focus', on); });
     skillLists.forEach((l) => l.classList.toggle('is-open', l.dataset.skill === k));
   }
+  const backToPinned = () => { clearTimeout(skillClose); skillClose = setTimeout(() => openSkill(skillsShown ? skillPinned : null), 150); };
   const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
   [...skillBtns, ...skillLists].forEach((el) => {
     el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openSkill(el.dataset.skill); });
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(skillClose); skillClose = setTimeout(() => openSkill(null), 150); } });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') backToPinned(); });
   });
   // the fully expanded section (2026-11-29): a click anywhere on it, its words and lists included, opens
   // the services page; on a phone a tap on a skill word only opens that word's list
@@ -928,14 +945,14 @@
   if (osVideoEl) {
     osVideoEl.addEventListener('click', (e) => {
       if (!osVideoEl.classList.contains('is-link')) return;
-      if (!hoverable.matches && e.target.closest && e.target.closest('.os-skill')) return;
+      if (e.target.closest && e.target.closest('.os-skill, .os-list')) return;   // (a skill: puts it in focus, below)
       location.href = new URL('services/', location.href.replace(/[?#].*$/, '')).href;
     });
   }
   skillBtns.forEach((b) => {
-    b.addEventListener('click', () => openSkill(hoverable.matches ? b.dataset.skill : (skillOpen === b.dataset.skill ? null : b.dataset.skill)));
+    b.addEventListener('click', () => { skillPinned = b.dataset.skill; openSkill(skillPinned); });
     b.addEventListener('focus', () => openSkill(b.dataset.skill));
-    b.addEventListener('blur', () => { if (!hoverable.matches) return; skillClose = setTimeout(() => openSkill(null), 150); });
+    b.addEventListener('blur', () => backToPinned());
   });
 
   // ---- "show more": more projects (Figma 208:6, 2026-11-22) ----
@@ -951,6 +968,40 @@
   ];
   let moreShown = 0;
   function moreLeft() { return MORE_PROJECTS.length - moreShown; }
+  // ---- the blog section's row (2026-12-03, Figma 157:604): the stories stand side by side, the one in front at
+  // 205 (phones: 20), 85 apart (phones: 40), running off both edges; the row has no ends (a story leaving on the left
+  // comes back on the right). "click for more." under it moves it on by one; the stories themselves are links. ----
+  const blTrack = document.querySelector('.bl-track');
+  if (blTrack) {
+    const blCards = [...blTrack.querySelectorAll('.bl-card')];
+    const blN = blCards.length;
+    const blMore = document.querySelector('.bl-more');
+    let blOff = 0, blTo = 0;
+    const blRender = () => {
+      const small = matchMedia('(max-width: 767px)').matches;
+      const uu = probe.offsetWidth / 1000;                                    // (read on a click or resize, not per frame of a scroll)
+      const W = blTrack.clientWidth, fl = (W - 1512 * uu) / 2;
+      const x0 = small ? 20 * uu : fl + 205 * uu, pitch = (small ? 640 : 631) * uu;
+      blCards.forEach((c, i) => {
+        let s = (((i - blOff) % blN) + blN) % blN;
+        if (s > blN - 2) s -= blN;                                              // one slot to the left of the front one
+        c.style.transform = `translate3d(${(x0 + s * pitch).toFixed(1)}px,0,0)`;
+        c.style.visibility = s * pitch + x0 > W + pitch || s * pitch + x0 < -2 * pitch ? 'hidden' : '';
+      });
+    };
+    const blNext = () => {
+      blTo += 1;
+      const o = { v: blOff };
+      gsap.to(o, { v: blTo, duration: window.WFM.reduced ? 0 : 0.9, ease: 'power3.inOut', overwrite: true,
+        onUpdate: () => { blOff = o.v; blRender(); }, onComplete: () => { blOff = blTo; blRender(); } });
+    };
+    // (2026-12-03: the stories are links; only "click for more." under the row moves it on)
+    if (blMore) blMore.addEventListener('click', blNext);
+    blRender();
+    let blRz;
+    addEventListener('resize', () => { clearTimeout(blRz); blRz = setTimeout(blRender, 100); });
+  }
+
   const showMoreBtn = document.querySelector('.show-more');
   if (showMoreBtn) showMoreBtn.addEventListener('click', () => {
     const work = document.querySelector('.work');
