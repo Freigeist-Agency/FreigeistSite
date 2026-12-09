@@ -3,7 +3,7 @@
 // white page (white globe, black dots). Added 2026-11-20: dragging turns it in every
 // direction (sideways spins, up/down tilts), and the "nbo" / "cgn" labels turn it to show
 // that city's dot ("remote" lets it spin again).
-import createGlobe from 'https://cdn.jsdelivr.net/npm/cobe@0.6.3/+esm';
+import createGlobe from '/js/vendor/cobe/0.6.3/cobe.esm.js';
 const canvas = document.getElementById("loc-canvas");
 if (canvas) {
   const NAIROBI = [-1.2921, 36.8219], COLOGNE = [50.9375, 6.9603];
