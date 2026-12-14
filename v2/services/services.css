@@ -97,40 +97,18 @@ html:not(.motion) .sv-sec { position: relative; top: 0; }
 .sv-sec-4 .sv-box { --y: 590; width: calc(742 * var(--u)); height: calc(735 * var(--u)); }
 
 /* ---- the gallery (Figma 229:55): 1835 tall, starting at 7444 in the reference page (345 under
-   section 04). Gallery units (--gs) scale the ring and the pixel edge: 1 on desktop. ---- */
+   section 04). Gallery units (--gs) scale the pixel edge: 1 on desktop. ---- */
 .sv-gal {
   position: absolute; left: 0; width: 100%;
-  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 7395.5 * var(--u));
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 7095.5 * var(--u));   /* (2026-12-14: 300 higher, the video gallery above the title is gone) */
   height: calc(var(--gal-h) * var(--u));
   --gal-h: 2576; --cta-h: 1079;   /* (2026-12-03: Figma 229:55 as updated, 2576 tall, with the cofounder's spacing in it) */ --gs: 1; --gk: calc(var(--u) * var(--gs));
-  --bowl-y: 560.2; --rk: 1.275;   /* (2026-12-03, Figma 229:55 updated: the gallery at the band, 259 - 861.4, its middle 560.2;
-                                      sized to it: 1.433 x 602.4 / 677, the band's height now and before) */      /* the gallery's middle line (2026-11-30: moved down from Figma's 944.6 to level with the end of the design list, cofounder's pick) and size (Figma 229:55's band) */
   --edge: 910;                      /* the black band's top edge */
   --tlx: 0;                         /* where Figma's pixel pattern starts across (x 0) */
 }
 .sv-gal > *, .sg-skills > * { position: absolute; margin: 0; padding: 0; font-weight: 400; letter-spacing: -0.06em; line-height: normal; }
 .sv-gal > .sg-skills { display: contents; }   /* (no box: its groups sit in the gallery as before) */
-/* the gallery (2026-11-30, in place of the circular ring): the about page's (about.css .ab-ring), which is the MTM
-   site's social slider geometry: cards 284 x 355 (4:5) on a ring of radius 620 seen from inside, eye distance
-   1606, 27.5 degrees apart; its middle line at --bowl-y (frame units), --rk its scale on top of --u.
-   services.js places the cards. At Figma 229:55's band (Rectangle 49: 508.8 tall in the middle, 670.5 at the
-   edges, so 1.433 x the about page's; its middle line at 944.6), on top of the pixel transition. */
-.sg-ringclip { left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }   /* (kept inside the gallery) */
-.sg-bowl {
-  position: absolute; left: 0; width: 100%; height: 0; top: calc(var(--bowl-y) * var(--u));
-  perspective: calc(1606 * var(--u) * var(--rk)); perspective-origin: 50% 0;
-}
-.sg-card {
-  position: absolute; left: calc(50% - 142 * var(--u) * var(--rk)); top: calc(-177.5 * var(--u) * var(--rk));
-  width: calc(284 * var(--u) * var(--rk)); height: calc(355 * var(--u) * var(--rk));
-  overflow: hidden; background: var(--void);
-  backface-visibility: hidden; will-change: transform; visibility: hidden;   /* services.js shows the cards it places */
-}
-.sg-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* a 30% black over each video (2026-11-30) */
-.sg-card::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); pointer-events: none; }
-html:not(.motion) .sg-card { position: relative; display: inline-block; visibility: visible; }
-/* the black band over the ring's lower half, across the whole screen, to the gallery's end */
+/* the black band under the pixel transition, across the whole screen, to the gallery's end */
 .sg-black { left: 0; width: 100%; top: calc(var(--edge) * var(--u)); bottom: calc(-1 * var(--cta-h) * var(--u)); background: var(--void); }   /* on through the call to action */
 /* the pixel transition (2026-11-27, ported from the MTM site's js/checker.js): a black ground under a grid of
    page-coloured blocks the size of Figma's (63.1 x 59.7 gallery units, 8 to its 505 wide pattern), from 15 rows above
@@ -171,7 +149,7 @@ html:not(.motion) .sv-gal { position: relative; top: 0; }
    "(click me)" 207 px centred, flipping colour (line-height normal: tops 405.9 and 423.6). ---- */
 .sv-cta {
   position: absolute; left: 0; width: 100%;
-  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 9971.5 * var(--u));   /* (the gallery's top + 2576) */
+  top: calc(0.5 * (var(--vh) - 982 * var(--u)) + 9671.5 * var(--u));   /* (the gallery's top + 2576) */
   height: calc(var(--cta-h) * var(--u)); --cta-h: 1079;
 }
 .sv-cta > * {
@@ -228,9 +206,9 @@ html:not(.motion) .sv-copy, html:not(.motion) .sv-portfolio { position: static; 
   .sv-sec-3 { --extra: 3; }
   .sv-sec-4 { --extra: 2; --shift: calc(3 * var(--lh)); }
   .sv-sec .sv-call { top: calc(1640 * var(--u) + var(--extra, 0) * var(--lh)); }
-  /* the gallery on phones (no Figma frame yet): 345 under section 04, the ring at 0.52 of its size
-     round 410 / 430, the black band from its edge, the title and the four lists in one column */
-  .sv-gal { top: calc(var(--vh) + 8129 * var(--u) + 5 * var(--lh)); --gal-h: 1650; --gs: 0.52; --bowl-y: 835; --rk: 0.95;
+  /* the gallery on phones (no Figma frame yet): 345 under section 04, the pixel blocks at 0.52 of their
+     size, the black band from their edge, the title and the four lists in one column */
+  .sv-gal { top: calc(var(--vh) + 8129 * var(--u) + 5 * var(--lh)); --gal-h: 1650; --gs: 0.52;
     --edge: 527.8; --tlx: 16.6; }
   .sg-title { --x: 0; --y: 560; width: calc(820 * var(--u)); font-size: calc(96 * var(--u)); }
   .sg-head  { font-size: calc(64 * var(--u)); }

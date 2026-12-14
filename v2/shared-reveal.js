@@ -10,7 +10,7 @@
 //   window.v2RevealLines(tl, { vh })            in every build, after the timeline is complete
 (() => {
   'use strict';
-  const FROM_Y = '0.6em', EASE = 'back.out(1.7)';
+  const FROM_Y = 0.6 /* em */, EASE = 'back.out(1.7)';
   const MARGIN_VH = 0.03, SPAN_VH = 0.2, MIN_SPAN_VH = 0.03;
   const paras = [];                                     // { el, words }
 
@@ -93,9 +93,12 @@
     if (!paras.length || !window.gsap) return;
     const now = tl.time();
     const margin = MARGIN_VH * vh, span = SPAN_VH * vh, minSpan = MIN_SPAN_VH * vh;
-    // the lines as the browser laid them out (offsets ignore transforms)
+    // (2026-12-14, phones froze here for up to 3 s: every line was written and then measured again.) Now: first every
+    // measurement, nothing written in between (offsets ignore transforms, so the words need no reset before it), then
+    // the writing, in pixels (an em value makes GSAP measure the page once per word).
+    const all = paras.flatMap((p) => p.words);
+    all.forEach((w) => gsap.getProperty(w, 'y'));                    // (GSAP reads each word's transform now, not between writes)
     const plans = paras.map(({ el, words }) => {
-      gsap.set(words, { clearProps: 'transform,opacity' });
       const fs = parseFloat(getComputedStyle(el).fontSize);
       const lines = [];
       words.forEach((w) => {
@@ -108,31 +111,39 @@
     // on screen at the top of the page: left plain
     tl.time(0);
     plans.forEach((p) => { const r = p.el.getBoundingClientRect(); p.plain = r.top < vh && r.bottom > 0; });
-    // sample the whole timeline: the first moment each line is fully on screen
-    const end = tl.duration(), step = Math.max(20, vh / 40);
-    for (let t = 0; t <= end; t += step) {
-      tl.time(t);
-      plans.forEach((p) => {
-        if (p.plain || p.open.every((o) => o !== null)) return;
-        const r = p.el.getBoundingClientRect(), k = p.el.offsetHeight ? r.height / p.el.offsetHeight : 1;
+    // sample the timeline: the first moment each line is fully on screen. The texts move at an even speed between
+    // samples, so a wide step is enough: the exact moment is worked out between the two samples around it.
+    const end = tl.duration(), step = vh / 5;
+    let left = plans.filter((p) => !p.plain);
+    left.forEach((p) => { p.h = p.el.offsetHeight; });
+    for (let t = 0; left.length && t < end + step; t += step) {
+      const at = Math.min(t, end);
+      tl.time(at);
+      const rects = left.map((p) => p.el.getBoundingClientRect());
+      left.forEach((p, i) => {
+        const r = rects[i], k = p.h ? r.height / p.h : 1;
         p.lines.forEach((ln, j) => {
           if (p.open[j] !== null) return;
-          const top = r.top + ln.top * k, bottom = r.top + ln.bottom * k;
-          if (top >= 0 && bottom + 0.6 * p.fs * k <= vh - margin) p.open[j] = t;
+          const top = r.top + ln.top * k, over = r.top + ln.bottom * k + 0.6 * p.fs * k - (vh - margin);   // (how far it is still too low)
+          if (top >= 0 && over <= 0) p.open[j] = ln.over > 0 ? ln.at + (at - ln.at) * ln.over / (ln.over - over) : at;
+          ln.over = over; ln.at = at;
         });
       });
+      left = left.filter((p) => p.open.some((o) => o === null));
     }
-    plans.forEach(({ el, lines, open, plain }) => {
+    plans.forEach((p) => { const h = p.el.offsetHeight; p.k = h ? p.el.getBoundingClientRect().height / h : 1; });
+    gsap.set(all, { y: 0, opacity: 1 });
+    plans.forEach(({ fs, k, lines, open, plain }) => {
       if (plain) return;
-      const k = el.getBoundingClientRect().height / (el.offsetHeight || 1);
+      const fromY = FROM_Y * fs;
       lines.forEach((ln, j) => {
         if (open[j] === null) return;                                // never fully on screen: left plain
         const start = j && lines[j].prev != null ? Math.max(open[j], ln.prev) : open[j];
         if (j + 1 < lines.length) lines[j + 1].prev = start + (lines[j + 1].top - ln.top) * k;
         const len = Math.min(Math.max(span, minSpan), end - start);   // (never past the end of the scroll)
         if (len <= 1) return;
-        gsap.set(ln.words, { y: FROM_Y, opacity: 0 });
-        tl.fromTo(ln.words, { y: FROM_Y, opacity: 0 }, { y: 0, opacity: 1, ease: EASE, duration: len, immediateRender: false }, start);
+        gsap.set(ln.words, { y: fromY, opacity: 0 });
+        tl.fromTo(ln.words, { y: fromY, opacity: 0 }, { y: 0, opacity: 1, ease: EASE, duration: len, immediateRender: false }, start);
       });
     });
     tl.time(now);

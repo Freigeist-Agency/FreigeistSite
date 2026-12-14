@@ -25,7 +25,12 @@
   if (lenis) lenis.stop();
 
   let loaded = document.readyState === 'complete';
-  window.addEventListener('load', () => { loaded = true; }, { once: true });
+  window.addEventListener('load', () => {
+    loaded = true;
+    // (2026-12-14) the pictures further down the page don't hold the loader up (loading="lazy"); they are fetched now,
+    // before they are scrolled to (inside the fixed stage the browser itself would only fetch one once it shows)
+    setTimeout(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }), 300);
+  }, { once: true });
 
   const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;        // sine in-out, like the page's text
   const show = (n) => {

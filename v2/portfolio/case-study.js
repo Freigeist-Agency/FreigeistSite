@@ -178,8 +178,10 @@
 
   // the running texts' line reveal, as on the home page (../shared-reveal.js, 2026-11-30)
   if (window.v2SplitLines) window.v2SplitLines('.cs-text > p');
+  // (2026-12-14) only when a size really changed: the observer also fires once as it starts, which built it all twice
+  const sizes = () => [probe.offsetWidth, probe.offsetHeight, stageEl.clientWidth, page.offsetHeight].join();
   build();
-  let rz;
-  const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 100); });
+  let rz, built = sizes();
+  const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const s = sizes(); if (s === built) return; built = s; build(); ScrollTrigger.refresh(); }, 100); });
   ro.observe(probe); ro.observe(stageEl); ro.observe(page);
 })();

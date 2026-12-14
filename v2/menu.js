@@ -29,9 +29,9 @@
   // are worked out from this script's own place (/v2/menu.js), so the menu works on every v2 page.
   // 2026-11-30: only the pages themselves (the home page's parts are no longer listed)
   const PAGES = [
-    ['home', null, 'home', './'], ['work', null, 'work', 'portfolio/'],
+    ['home', null, 'home', './'], ['portfolio', null, 'work', 'portfolio/'],
     ['about', null, 'about', 'about/'], ['services', null, 'services', 'services/'],
-    ['blog', null, 'blog', 'blog/'],   // (2026-12-03: the blog collection page)
+    ['ideas', null, 'blog', 'blog/'],   // (2026-12-03: the blog collection page; 2026-12-14: "work" reads "portfolio", "blog" reads "ideas"; the third entry is the page's data-page)
   ];
   const BASE = new URL('./', document.currentScript ? document.currentScript.src : location.href);   // /v2/
   const clip = (name) => new URL('../videos/menu-' + name, BASE).href;
@@ -43,7 +43,7 @@
   // 652.5 / 633.5). Names flip colour over the wordmark. In frame units x --u; heights as shares of the panel.
   const BIG = 128, SMALL = 48, NEAR = 375, FAR = 643, BASE_Y = 340;
   let u = 1, W = 0, H = 461, cards = [];
-  const startAt = Math.max(0, PAGES.findIndex((p) => p[0] === thisPage));
+  const startAt = Math.max(0, PAGES.findIndex((p) => p[2] === thisPage));
   let offset = startAt, target = startAt, raf = 0, idle = 0;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:calc(1000 * var(--u));height:0';
@@ -101,7 +101,7 @@
       // round its own baseline in the middle
       c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (by - 0.8465 * BIG * u).toFixed(1) + 'px) translateX(-50%) scale(' + s.toFixed(4) + ')';
       c.tabIndex = a < 0.5 ? 0 : -1;
-      c.setAttribute('aria-current', a < 0.5 && PAGES[i % PAGES.length][0] === thisPage ? 'page' : 'false');
+      c.setAttribute('aria-current', a < 0.5 && PAGES[i % PAGES.length][2] === thisPage ? 'page' : 'false');
     });
     const mid = ((Math.round(offset) % PAGES.length) + PAGES.length) % PAGES.length;
     if (nameEl && nameEl.textContent !== PAGES[mid][0]) nameEl.textContent = PAGES[mid][0];   // (read out; not drawn)

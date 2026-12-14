@@ -7,11 +7,12 @@
      --ay: 0 = from the top edge, 0.5 = from the centre, 1 = from the bottom
    so elements that touch an edge in Figma stay on that edge of the screen. */
 
-/* the screen height (2026-11-30): the small viewport on computers, the dynamic one (it follows the browser's
-   address bar sliding in and out) on phones and tablets, so a full-height piece never leaves a strip of page
-   showing under it at the bottom of the screen. Every page reads its heights from this. */
+/* the screen height: the small viewport on computers, the large one (the screen with the browser's address bar away)
+   on phones and tablets, so a full-height piece always reaches the bottom of the screen. Every page reads its
+   heights from this. (2026-12-14: it was the dynamic one, 100dvh, which changes each time the address bar slides in or
+   out: every page then rebuilt its whole scroll animation in the middle of a swipe, a freeze and a jump.) */
 :root { --vh: 100svh; }
-@media (max-width: 1023px) { :root { --vh: 100dvh; } }
+@media (max-width: 1023px) { :root { --vh: 100lvh; } }
 :root {
   --void: #000000;
   --sunbeam: #ffea00;
@@ -52,8 +53,8 @@ body {
 
 .motion .stage {
   position: fixed;
-  inset: 0;
-  height: auto;
+  inset: 0 0 auto 0;
+  height: var(--vh);              /* (2026-12-14: not the window's own height, which follows the address bar) */
   overflow: hidden;
   /* the white page, shown once the video shrinks (Figma frame 109:3): the canvas's tone (the
      canvas texture over the page was taken out on 2026-11-24) */
@@ -583,7 +584,7 @@ html:not(.motion) .foot-word { top: calc(17700 * var(--u)); }
 .foot-mail  { --x: 510; --y: 254.4; }      /* line top: 282 minus one 24 px "normal" line */
 .foot-col   { --y: 697; }
 .foot-col-1 { --x: 10; }
-.foot-col-2 { --x: 510; }
+.foot-col-2 { --x: 510; }   /* (2026-12-14: its links go from the widest to the narrowest, like the columns beside it) */
 .foot-col-3 { --x: 1011; }
 .motion .foot-mail, .motion .foot-col { opacity: 0; visibility: hidden; }   /* hidden, not just clear, so they take no clicks before they show */   /* v2.js fades them in */
 html:not(.motion) .foot-mail { --y: 17600; }
@@ -776,12 +777,12 @@ html.menu-open .menu { transform: translateY(0); }
 .m-loc, .m-mail, .m-social { mix-blend-mode: difference; }
 /* the row of page names (menu.js places them): each set at 128 with line-height 1 and scaled round its baseline
    (the middle one 128, the others 48), white flipping colour over the wordmark */
-.m-slider { left: 0; top: 0; width: 100%; height: 100%; }
+.m-slider { left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }   /* (2026-12-14: it lies over the email and the social links; only the page names take clicks) */
 .menu .m-item {
   position: absolute; left: 0; top: 0; padding: 0;
   font-size: calc(128 * var(--u)); line-height: 1; letter-spacing: -0.06em; white-space: nowrap;
   color: #fff; mix-blend-mode: difference;
-  transform-origin: 50% 84.65%; will-change: transform; cursor: pointer;
+  transform-origin: 50% 84.65%; will-change: transform; cursor: pointer; pointer-events: auto;
 }
 .m-item:focus-visible { outline: 2px solid var(--sunbeam); outline-offset: 4px; }
 
@@ -1013,8 +1014,8 @@ html:not(.motion) .show-more { display: none; }
    hovered (tapped on phones, or focused). */
 /* 2026-12-01 (Figma 210:106 updated): they move to the lower left instead: "our." centred on 169, baseline 621.2;
    "scope." centred on 407, baseline 743.7 (Figma's 1079 frame: y - 48.5) */
-.motion .os-our   { --up-x: -476.6; --up-y: 127; }
-.motion .os-scope { --up-x: -459.4; --up-y: 125; }
+.motion .os-our   { --up-x: -492.6; --up-y: 118; }   /* (2026-12-09: Figma 210:106 as updated) */
+.motion .os-scope { --up-x: -398.4; --up-y: 104; }
 /* 2026-11-29 (later): the four words stand one under the other, centred under "our. scope." (the
    column's top: --sy), and the hovered (tapped) word's list opens between it and the next word, pushing
    the words under it down; the list's items run in a centred line that wraps */
@@ -1068,8 +1069,8 @@ html:not(.motion) .os-skills { display: none; }
   }
   /* 2026-12-01 (Figma 210:106 updated): the words one under the other at the upper right, 64 px at x 947, tops
      161.5 / 220.5 / 279.5 / 338.5 (y - 48.5); the hovered word's list (24 px) at 1139 / 622.5, under them */
-  .os-skill { --x: 947; text-align: left; }
-  .os-skill-dir { --y: 161.5; }  .os-skill-str { --y: 220.5; }  .os-skill-des { --y: 279.5; }  .os-skill-ret { --y: 338.5; }
+  .os-skill { --x: 1135; text-align: left; }   /* (2026-12-09: Figma 210:106 as updated) */
+  .os-skill-str { --y: 313.5; }  .os-skill-des { --y: 372.5; }  .os-skill-ret { --y: 431.5; }   /* (2026-12-09: direction. removed, the rest move up one) */
   .os-list {
     display: block; width: auto;
     opacity: 0; visibility: hidden; transform: translateY(calc(8 * var(--u)));
@@ -1081,7 +1082,7 @@ html:not(.motion) .os-skills { display: none; }
     line-height: normal; white-space: nowrap;
   }
   .os-list.is-open > ul { pointer-events: auto; }
-  .os-list { --x: 1139; --y: 622.5; }
+  .os-list { --x: 961; --y: 656.5; }   /* (2026-12-09: Figma 210:106 updated again) */
   /* (2026-12-01) no logo row in this frame (v2.js adds is-away from the move on); !important beats the intro's inline opacity */
   .os-logos { transition: opacity 0.4s ease; }
   .os-logos.is-away { opacity: 0 !important; }
@@ -1287,16 +1288,16 @@ html.contact-open { overflow: hidden; }
 .bl-card { position: absolute; left: 0; top: 0; width: calc(546 * var(--u)); will-change: transform; }
 .bl-img { width: 100%; height: calc(416 * var(--u)); overflow: hidden; background: #d9d9d9; }   /* (Figma's placeholder grey) */
 .bl-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* (2026-12-03, the cofounder: half the size, 12 / 8, and both tops 10 px under the image) */
+/* (2026-12-03, the cofounder: titles and read lengths both 16 since 2026-12-14, at least 12 px; both tops 10 px under the image) */
 .bl-name, .bl-len { position: absolute; margin: 0; top: calc(416 * var(--u) + 10px); letter-spacing: -0.06em; line-height: normal; white-space: nowrap; }
 /* (2026-12-03, the cofounder: "story title." 24 and "read length" 16 (Figma 157:604) wherever they appear: here, the
    blog posts' other stories and the blog page; the same on every screen) */
-.bl-name { left: 0; font-size: max(10px, 12 * var(--u)); }
-.bl-len  { right: 0; font-size: max(8px, 8 * var(--u)); }
+.bl-name { left: 0; font-size: max(12px, 16 * var(--u)); }
+.bl-len  { right: 0; font-size: max(12px, 16 * var(--u)); }
 /* "click for more." (Figma 157:604 updated 2026-12-03: under the row, lined up with "read all": a white box flipping
    colour, 142 x 40 at 1313 / 686.8, i.e. 478.8 under the row's top; 24 px): moves the row on by one */
 .bl-more {
-  position: absolute; left: calc(50% - 756 * var(--u) + 1313 * var(--u)); top: calc(478.8 * var(--u));
+  position: absolute; left: calc(50% - 756 * var(--u) + 1313 * var(--u)); top: max(478.8 * var(--u), 454.4 * var(--u) + 24px);   /* (at least 14 px under the titles) */
   height: max(28px, 40 * var(--u)); padding: 0 calc(8 * var(--u));
   /* (Figma's white box flipping colour shows black on the white page; inside the moving row a flip has nothing
      under it to flip against, so it is drawn black directly) */
@@ -1341,13 +1342,68 @@ html:not(.motion) .ab-fields { position: relative; top: 0; }
 .menu .m-item, .menu .m-word, .menu .m-exit, .menu .m-loc, .menu .m-mail, .menu .m-social, .menu .m-social a { mix-blend-mode: normal; color: #fff; }
 
 /* (2026-12-03, the cofounder: the home page's featured projects' labels as on the blog and portfolio pages) the
-   project's name 12 and its tags 8 (Figma scale, at least 10 / 8 px), both tops 10 px under the video
+   project's name and its tags both 16 since 2026-12-14 (Figma scale, at least 12 px), both tops 10 px under the video
    (--label-gap, read by shared-grid.js) */
 .work { --label-gap: 10px; }
-.work.is-grid .proj-name { font-size: max(10px, 12 * var(--u)); }
-.work.is-grid .proj-tags { font-size: max(8px, 8 * var(--u)); }
+.work.is-grid .proj-name { font-size: max(12px, 16 * var(--u)); }
+.work.is-grid .proj-tags { font-size: max(12px, 16 * var(--u)); }
 
 /* (2026-12-03, Figma 210:106 updated) "our." and "scope." no longer flip colour: plain platinum, everywhere they show.
    The skills: the word in focus (v2.js: is-focus, "direction." to start with) is plain white; the others keep flipping */
-.os-word { mix-blend-mode: normal; color: var(--platinum); }
-.os-skill.is-focus { mix-blend-mode: normal; color: #fff; }
+/* (2026-12-09, Figma 210:106 as updated again: the video now shrinks into a box on the white page) "our." and "scope."
+   flip colour again (white over the video, black on the page); the focus word is plain black; the lists flip too */
+.os-word { mix-blend-mode: difference; color: #fff; }
+.os-skill.is-focus { mix-blend-mode: normal; color: var(--void); }
+.os-list > ul { color: #fff; }
+.os-list { mix-blend-mode: difference; }   /* (on the list itself: its own box would cut a flip on the inner list off from the video) */
+/* the skills' videos: stacked, the focus word's showing (v2.js: is-on) */
+.os-vid { transition: opacity 0.35s ease; }
+.os-vid[data-skill]:not(.is-on) { opacity: 0; }
+
+/* ---- (2026-12-09, the cofounder) "our." and "scope." come in at their final spots (Figma 210:106: "our" centred on 153,
+   baseline 612.2; "scope." on 468, baseline 722.7; tops = baseline - 0.921 em), no move afterwards ---- */
+.motion .os-our   { --x: -418; --y: -51.4; --up-x: 0; --up-y: 0; }   /* (2026-12-09, updated again: above the box) */
+.motion .os-scope { --x: -293; --y: 600.1; --up-x: 0; --up-y: 0; }   /* (under it) */
+/* they slide out from behind the box: their own masks open, v2.js clips them at its edge instead */
+.motion .os-word .ws-mask { overflow: visible; }
+/* no logo row in this section any more, at any size (neither frame has it) */
+.os-logos.is-away { opacity: 0 !important; }
+
+/* ---- phones (Figma 301:4, 582 x 1195; x 820/582 = 1.409 into the 820 canvas, anchored to the screen's top: the frame
+   is about one phone screen tall): "our" 291.7 centred on 204.4, baseline 205.4; "scope." centred on 402.7, baseline
+   364.4; the video box 769.3 x 550.9 at 25.4 / 388.9 (v2.js); the words 90.2 at 49.3, tops 1021.5 / 1104.7 / 1187.8 /
+   1270.9; the focus word's list 33.8 at 515.7 / 1192, one item per line ---- */
+@media (max-width: 767px) {
+  .motion .os-word  { --ay: 0; width: calc(820 * var(--u)); font-size: calc(291.7 * var(--u)); text-align: center; }
+  .motion .os-our   { --x: -205.6; --y: -63.3; --up-x: 0; --up-y: 0; }
+  .motion .os-scope { --x: -7.3;   --y: 95.7;  --up-x: 0; --up-y: 0; }
+  .os-skills { display: contents; }
+  .os-skill, .os-list {
+    position: absolute; margin: 0;
+    left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  }
+  .os-skill { --x: 49.3; font-size: calc(90.2 * var(--u)); text-align: left; }
+  .os-skill-str { --y: 1021.5; }  .os-skill-des { --y: 1104.7; }  .os-skill-ret { --y: 1187.8; }   /* (2026-12-09: direction. removed) */
+  .os-skill.is-focus { color: var(--void); }          /* (on the page now, under the box: black, as in Figma) */
+  .os-list {
+    --x: 515.7; --y: 1108.9; display: block; width: auto;   /* (2026-12-09: up one row with the words) */
+    opacity: 0; visibility: hidden; transform: translateY(calc(8 * var(--u)));
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .os-list.is-open { margin: 0; opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s; }
+  .os-list > ul, .os-list.is-open > ul {
+    display: block; overflow: visible; opacity: 1; visibility: inherit; transform: none; transition: none;
+    font-size: calc(33.8 * var(--u)); line-height: normal; white-space: nowrap;
+  }
+  .os-list.is-open > ul { pointer-events: auto; }
+}
+
+/* (2026-12-09) the page's lines again inside our. scope. (under its video): the section paints the page's colour
+   around its box, which would cover the page's own lines. Same frame as .lines (v2.js keeps the view in step). */
+.os-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: difference; pointer-events: none; overflow: hidden;
+  fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.45; stroke-linecap: round; }
+html:not(.motion) .os-lines { display: none; }
+
+/* (2026-12-09, the cofounder) no list of services in the home page's about section any more. It stays in the page,
+   unseen, because the section's timing is measured from it. */
+.ab-list { visibility: hidden; }

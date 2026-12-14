@@ -135,7 +135,7 @@
   // line's window opens when the line itself is on screen during its paragraph's entrance
   // (found by sampling that entrance at build time, never while scrolling), and every line is
   // in by the time the paragraph reaches its spot. A line never starts before the one above it.
-  const LINE_FROM_Y = '0.6em', LINE_EASE = 'back.out(1.7)';
+  const LINE_FROM_Y = 0.6 /* em */, LINE_EASE = 'back.out(1.7)';
   const ENTER_MARGIN_VH = 0.03, LINE_SPAN_VH = 0.2, MIN_SPAN_VH = 0.03;
   const REVEAL = ['.st-copy'];   // running text only (2026-11-30: .ab-text fills word by word instead, below)
   const paras = [];                                        // { el, words: [span] }
@@ -175,8 +175,10 @@
   function lineReveal(vh) {
     const now = tl.time();
     const margin = ENTER_MARGIN_VH * vh, span = LINE_SPAN_VH * vh, minSpan = MIN_SPAN_VH * vh;
+    // (2026-12-14: every measurement first, the writing after it, in pixels; see ../shared-reveal.js)
+    const all = paras.flatMap((p) => p.words);
+    all.forEach((w) => gsap.getProperty(w, 'y'));
     const plans = paras.map(({ el, words }) => {
-      gsap.set(words, { clearProps: 'transform,opacity' });
       // the words grouped into the lines the browser laid them out on (offsets ignore transforms)
       const fs = parseFloat(getComputedStyle(el).fontSize);
       const lines = [];
@@ -194,6 +196,7 @@
       const entry = onScreen(0) ? null : tweens.find((tw) => onScreen(tw.endTime()));
       return { el, fs, lines, entry };
     });
+    gsap.set(all, { y: 0, opacity: 1 });
     plans.forEach(({ el, fs, lines, entry }) => {
       if (!entry) return;                                  // on screen from the start: left plain
       const a = entry.startTime(), b = entry.endTime(), N = 40;
@@ -216,8 +219,8 @@
         const start = j ? Math.max(open[j], ln.prev) : open[j];
         if (j + 1 < lines.length) lines[j + 1].prev = start + (lines[j + 1].top - ln.top) * k;
         const len = Math.max(Math.min(b - start, span), minSpan);
-        gsap.set(ln.words, { y: LINE_FROM_Y, opacity: 0 });
-        tl.fromTo(ln.words, { y: LINE_FROM_Y, opacity: 0 },
+        gsap.set(ln.words, { y: LINE_FROM_Y * fs, opacity: 0 });
+        tl.fromTo(ln.words, { y: LINE_FROM_Y * fs, opacity: 0 },
           { y: 0, opacity: 1, ease: LINE_EASE, duration: len, immediateRender: false }, start);
       });
     });
@@ -235,6 +238,8 @@
     gsap.set([...projs, ...names, ...tags], { clearProps: 'transform,clipPath,opacity' });   // (the project grid sets these)
     gsap.set('.end-video', { clearProps: 'width,height,left,top' });   // the footer shrink sets these
     gsap.set('.os-shade', { clearProps: 'opacity' });                  // our. scope. darkening
+    gsap.set(['.os-vid', '.os-shade'], { clearProps: 'left,top,width,height' });   // (2026-12-09: the shrink sets these)
+    gsap.set('.os-video', { clearProps: 'backgroundColor' });
     gsap.set('.os-video', { clearProps: 'width,height,transform' });             // ... and its fill
     gsap.set(['.os-our', '.os-scope', '.os-video', '.os-skill', '.os-logos'], { clearProps: 'opacity,visibility' });
     gsap.set('.os-video', { clearProps: 'clip-path' });                // ... and its letter cut   // ... its words, panels, video
@@ -437,12 +442,44 @@
     const dAB = hasOS ? 1400 * u : 0;
     // the end frame (Figma 152:537): the words play in once the zoom is done
     const sFill = sAB + dAB;
+    // (2026-12-09, Figma 210:106 as updated) once the zoom has filled the screen, the video shrinks into a 731 x 524 box
+    // at 205 / 88.5 (phones: 780 x 500 at 20 / 300) on the page's colour; only then do "our." and "scope." come in
+    const sShrink = sFill + hold, dShrink = 400 * u;
+    const sWords = sShrink + dShrink;
+    // (phones: Figma 301:4, x 1.409 into the 820 canvas, from the screen's top)
+    const osBox = small ? { left: 25.4 * u, top: 388.9 * u, width: 769.3 * u, height: 550.9 * u }
+                        : { left: (Wos - 1512 * u) / 2 + 205 * u, top: oy + 146.5 * u, width: 731 * u, height: 524 * u };   // (2026-12-09: 146.5, was 88.5)
+    // (2026-12-09) the words slide out from behind the box: a word above it comes up out of its top edge, one under it
+    // down out of its bottom edge. Each is cut at that edge (in the section's own coordinates, so its moves don't matter)
+    // and starts just past it, hidden.
+    const wordFrom = new Map();
+    if (hasOS) {
+      const sec = document.querySelector('.os-video').getBoundingClientRect();
+      const boxTop = osBox.top, boxBot = osBox.top + osBox.height;
+      ['.os-our', '.os-scope'].forEach((sel) => {
+        const mask = document.querySelector(sel + ' .ws-mask'), inn = document.querySelector(sel + ' .ws-in');
+        gsap.set(inn, { y: 0, yPercent: 0 });
+        const r = mask.getBoundingClientRect(), top = r.top - sec.top, h = r.height;
+        const above = top + h / 2 < boxTop + osBox.height / 2;
+        // (phones: both sit above the box; 'our.' comes up from behind 'scope.' instead, cut at the top of its small
+        // letters, 0.386 em under its line's top in Arial, so the two never cross)
+        if (small && sel === '.os-our') {
+          const sm = document.querySelector('.os-scope .ws-mask'), sr = sm.getBoundingClientRect();
+          const line = sr.top - sec.top + 0.386 * parseFloat(getComputedStyle(sm).fontSize);
+          mask.style.clipPath = `inset(-100vh -100vw ${(h - (line - top)).toFixed(1)}px -100vw)`; wordFrom.set(sel, line - top);
+        } else if (above) { mask.style.clipPath = `inset(-100vh -100vw ${(h - (boxTop - top)).toFixed(1)}px -100vw)`; wordFrom.set(sel, boxTop - top); }
+        else { mask.style.clipPath = `inset(${(boxBot - top).toFixed(1)}px -100vw -100vh -100vw)`; wordFrom.set(sel, boxBot - top - h); }
+        gsap.set(inn, { y: wordFrom.get(sel) });          // hidden until the timeline brings it out
+      });
+    }
+
+    const pageColour = getComputedStyle(document.querySelector('.stage')).backgroundColor;
     // after a pause to read it, "our." and "scope." move up (Figma 210:106, 2026-11-29) and the four
     // skills pop in; after a longer pause (time to hover them), the section leaves upwards at scroll
     // speed and the statement comes up behind it, like a normal page. (The sideways workshops cards
     // that followed it until 2026-11-29 were removed.)
     const wsRead = 0.6 * vh;
-    const sUp = sFill + hold + 0.4 * vh, dUp = 300 * u;
+    const sUp = sWords + hold + 0.4 * vh, dUp = 300 * u;
     const sSkills = sUp + 0.6 * dUp;                                 // the words pop in from here
     // scrolling back up (2026-11-29) the words leave first, a little after the move's end, and only a
     // short stretch later does "our. scope." start sliding back down: the way out mirrors the way in
@@ -553,7 +590,7 @@
     frames.project = frames.p1;
     frames.scope = sAB - hold / 2;               // Figma 145:464, the FREIGEIST mask
     frames.scopeZoom = sAB + 0.5 * dAB;         // halfway into the zoom (Figma 210:66 or so)
-    frames.scopeEnd = sFill + hold / 2 + 0.3 * wsRead;   // Figma 152:537, the words in
+    frames.scopeEnd = sWords + 0.3 * vh + hold / 2;   // (the words are in by then)   // Figma 152:537, the words in
     frames.skills = sUp + dUp + 0.3 * vh;                 // Figma 210:106, the skills in
     frames.clickme = sClick;                             // (2026-12-03: no call to action any more; where the section leaves)
     frames.statement = sStr - hold / 2;
@@ -681,7 +718,16 @@
       .fromTo(osZoom, { p: 0 }, { p: 1, duration: dAB, ease: 'none', onUpdate: osZoom.draw, immediateRender: false }, sAB)
       .fromTo('.os-shade', { opacity: 0 }, { opacity: 0.6, duration: 0.25 * dAB, ease: 'sine.inOut', immediateRender: false }, sAB + 0.75 * dAB)
       .set('.os-video', { clipPath: 'none' }, sFill)           // the 'i' covers the screen: no cut needed
+      // (2026-12-09) the video (and its darkening) shrinks into its box; around it, the page's colour (the box the
+      // words sit in is the section's own layer, so their colour flips need it painted there)
+      .set('.os-video', { backgroundColor: pageColour }, sShrink)
+      // (2026-12-09) "our." then "scope." rise out of their masks on the scroll, once the box has shrunk
+      // (2026-12-09) "our." up out of the box's top edge, "scope." down out of its bottom edge
+      .fromTo('.os-our .ws-in', { y: wordFrom.get('.os-our') || 0 }, { y: 0, duration: 0.3 * vh, ease: 'power3.out', immediateRender: false }, sWords)
+      .fromTo('.os-scope .ws-in', { y: wordFrom.get('.os-scope') || 0 }, { y: 0, duration: 0.3 * vh, ease: 'power3.out', immediateRender: false }, sWords)
+      .fromTo(['.os-vid', '.os-shade'], { left: 0, top: 0, width: Wos, height: vh }, { ...osBox, duration: dShrink, ease: 'sine.inOut', immediateRender: false }, sShrink)
       .to(['.os-video', '.ws-word'], { y: `-=${dOSx}`, duration: dOSx }, sOSx)   // (the words and logos are inside the video)
+      .fromTo('.os-lines', { y: 0 }, { y: dOSx, duration: dOSx, immediateRender: false }, sOSx)   // (2026-12-09: its lines stay with the page's)
       // our. scope. -> about (2026-12-03: about rises in behind the call to action's box, where the statement did)
       .fromTo('.ab-list', { y: dAb }, { y: 0, duration: dAb }, sAb)
       // the strip, 77 above the list: it waits as far below the screen as the list and starts 77 earlier, so it moves
@@ -747,10 +793,11 @@
       // going back up from sSkillsOut, before "our. scope." moves down; while they show (and only then)
       // they take the mouse, and the section is a link to the services page (click handler below)
       skillTriggers.forEach((t) => t.kill());
+      // (2026-12-09) the words rise in on the scroll (not on a timer); they take the mouse while they show
+      tl.fromTo('.os-skill .ws-in', { yPercent: 105 }, { yPercent: 0, duration: 0.25 * vh, ease: 'power4.out', stagger: 0.04 * vh, immediateRender: false }, sSkills);
       skillTriggers = [
         ScrollTrigger.create({ start: sSkills, end: sClick, onEnter: showSkills, onLeaveBack: hideSkills,
           onLeave: () => setSkillsLive(false), onEnterBack: () => setSkillsLive(skillsShown) }),
-        ScrollTrigger.create({ start: sSkillsOut, onEnter: showSkills, onLeaveBack: hideSkills }),
       ];
       // (2026-12-03: the call to action that followed, the video shrinking into a box with "to get started." and
       // "(click me)", was removed; those words stay hidden)
@@ -767,24 +814,26 @@
       const now = tl.time(), lines = [...document.querySelectorAll('.st-big .ws-in')];
       gsap.set(lines, { yPercent: 0 });
       const at = lines.map(() => [null, null]);
-      for (let t = 0; t <= sZoom && at.some(([a, b]) => b === null); t += 20) {
+      // (2026-12-14: wider samples, the exact moment worked out between the two around it; every 20 px was slow on phones)
+      const prev = [], hit = (i, t, top, edge) => (prev[i] && prev[i].top > edge ? prev[i].t + (t - prev[i].t) * (prev[i].top - edge) / (prev[i].top - top) : t);
+      for (let t = 0; t <= sZoom && at.some(([a, b]) => b === null); t += 0.1 * vh) {
         tl.time(t);
-        lines.forEach((ln, i) => {
-          const top = ln.parentNode.getBoundingClientRect().top;
-          if (at[i][0] === null && top < 0.9 * vh) at[i][0] = t;
-          if (at[i][1] === null && top < -0.03 * vh) at[i][1] = t;   // (just past the top edge: Figma 137:191 keeps the second line right at it)
+        const tops = lines.map((ln) => ln.parentNode.getBoundingClientRect().top);
+        tops.forEach((top, i) => {
+          if (at[i][0] === null && top < 0.9 * vh) at[i][0] = hit(i, t, top, 0.9 * vh);
+          if (at[i][1] === null && top < -0.03 * vh) at[i][1] = hit(i, t, top, -0.03 * vh);   // (just past the top edge: Figma 137:191 keeps the second line right at it)
+          prev[i] = { t, top };
         });
       }
       tl.time(now);
       lines.forEach((ln, i) => {
         const [tIn, tOut] = at[i];
         gsap.set(ln, { yPercent: tIn !== null && now < tIn ? 105 : tOut !== null && now >= tOut ? -105 : 0 });
-        if (tIn !== null) stLineTriggers.push(ScrollTrigger.create({ start: tIn,
-          onEnter: () => gsap.fromTo(ln, { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true }),
-          onLeaveBack: () => gsap.to(ln, { yPercent: 105, duration: 0.6, ease: 'power2.in', overwrite: true }) }));
-        if (tOut !== null) stLineTriggers.push(ScrollTrigger.create({ start: tOut,
-          onEnter: () => gsap.to(ln, { yPercent: -105, duration: 0.6, ease: 'power2.in', overwrite: true }),
-          onLeaveBack: () => gsap.fromTo(ln, { yPercent: -105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true }) }));
+        // (2026-12-09) on the scroll, not on a timer (fast scrolling broke the timed ones): in over 30% of a screen,
+        // out over 15%
+        if (tIn !== null) tl.fromTo(ln, { yPercent: 105 }, { yPercent: 0, ease: 'power4.out', immediateRender: false,
+          duration: Math.min(0.3 * vh, tOut !== null ? tOut - tIn : Infinity) }, tIn);
+        if (tOut !== null) tl.fromTo(ln, { yPercent: 0 }, { yPercent: -105, ease: 'power2.in', immediateRender: false, duration: 0.15 * vh }, tOut);
       });
     }
     // the about paragraph fills in from when it is halfway up the screen on its way in until the lead
@@ -807,20 +856,16 @@
     // "our." and "scope." play in once the zoom has filled the screen, and back out above it
     if (wsPlay) wsPlay.kill();
     if (osPlay) osPlay.kill();
-    if (hasOS) wsPlay = ScrollTrigger.create({
-      start: sFill - 0.05 * dAB,
-      onEnter: () => wsIntro.play(),
-      onLeaveBack: () => wsIntro.reverse(),
-    });
+    // (2026-12-09: the words are on the timeline now)
     // the our. scope. video plays while that section shows
-    const osV = document.querySelector('.os-vid');
+    // (2026-12-09: the focus word's video, see playScopeVideo below)
     if (hasOS) osPlay = ScrollTrigger.create({
       start: sOS, end: sOSx + dOSx,
-      onToggle: (self) => (self.isActive ? osV.play().catch(() => {}) : osV.pause()),
+      onToggle: (self) => { osActive = self.isActive; playScopeVideo(); },
     });
     stPlay = ScrollTrigger.create({
       start: sSt, end: s6 + d6,                // (2026-12-03: until it has gone off the top above the projects)
-      onToggle: (self) => (self.isActive ? stVid.play().catch(() => {}) : stVid.pause()),
+      onToggle: (self) => { if (!stVid || !stVid.play) return; if (self.isActive) stVid.play().catch(() => {}); else stVid.pause(); },   // (2026-12-09: an image now; kept for a video)
     });
     projPlays.forEach((p) => p.kill());
     // (placeholder cards from "show more" have no video yet and are skipped)
@@ -882,22 +927,34 @@
     z.draw();
     return z;
   }
-  const wsIntro = gsap.timeline({ paused: true });
-  [['.os-our .ws-in', 0], ['.os-scope .ws-in', 0]].forEach(([sel, each], i) => {
-    gsap.set(sel, { yPercent: 105 });
-    wsIntro.fromTo(sel, { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: each }, i * 0.2);
-  });
-  // then the placeholder logo row fades in under them
-  wsIntro.fromTo('.os-logos', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'sine.out' }, 0.5);
+  // (2026-12-09: "our." and "scope." come in on the main timeline; hidden until then. No logo row any more.)
+  gsap.set(['.os-our .ws-in', '.os-scope .ws-in'], { autoAlpha: 1 });   // (2026-12-09: hidden behind the box until then, v2.js build)
+  gsap.set('.os-logos', { autoAlpha: 0 });
 
   // ---- The skills of "our. scope." (Figma 210:106, 2026-11-29) ----
   // The four words pop in as the words above did (each out of its mask, 0.9 s, power4.out, 0.08 s
   // apart). Each word shows its own list: while the mouse is over the word or its list (a short grace
   // lets it cross from one to the other), on keyboard focus, or on a tap where there is no hover
   // (a second tap closes it). One list at a time.
-  const skillsIntro = gsap.timeline({ paused: true });
-  gsap.set('.os-skill .ws-in', { yPercent: 105 });
-  skillsIntro.fromTo('.os-skill .ws-in', { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08 });
+  // (2026-12-09) our. scope.'s videos, one per skill: only the one showing plays, and only while the section is on screen
+  // (2026-12-09) our. scope.'s copy of the lines shows the same slice as the page's (shared-lines.js moves its view)
+  {
+    const src = document.querySelector('.lines'), dst = document.querySelector('.os-lines');
+    if (src && dst) {
+      const sync = () => { const vb = src.getAttribute('viewBox'); if (vb) dst.setAttribute('viewBox', vb); };
+      new MutationObserver(sync).observe(src, { attributes: true, attributeFilter: ['viewBox'] });
+      sync();
+    }
+  }
+  const scopeVids = [...document.querySelectorAll('.os-vid[data-skill]')];
+  let osActive = false;
+  function playScopeVideo() {
+    scopeVids.forEach((v) => {
+      if (osActive && v.classList.contains('is-on')) v.play().catch(() => {});
+      else v.pause();
+    });
+  }
+  gsap.set('.os-skill .ws-in', { yPercent: 105 });   // (2026-12-09: they rise in on the main timeline)
   const skillBtns = [...document.querySelectorAll('.os-skill')], skillLists = [...document.querySelectorAll('.os-list')];
   // in at the words' own pace; out a little quicker (scrolling back), so they are gone before
   // "our. scope." moves down
@@ -910,14 +967,13 @@
   }
   function showSkills() {
     if (skillsShown) return;
+    scopeVids.forEach((v) => { if (v.preload === 'none') v.preload = 'auto'; });   // (the skills' videos load now)
     skillsShown = true;
-    skillsIntro.timeScale(1).play();
     setSkillsLive(true);
   }
   function hideSkills() {
     if (!skillsShown) return;
     skillsShown = false;
-    skillsIntro.timeScale(1.8).reverse();
     setSkillsLive(false);
   }
   // (2026-12-03, Figma 210:106 updated) one word is in focus at a time: white, no colour flip, its list showing.
@@ -928,6 +984,10 @@
     skillOpen = k;
     skillBtns.forEach((b) => { const on = b.dataset.skill === k; b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-focus', on); });
     skillLists.forEach((l) => l.classList.toggle('is-open', l.dataset.skill === k));
+    // (2026-12-09) the section's video follows the focus word (direction.'s when none)
+    const want = k || 'str';   // (2026-12-09: strategy. shows the section's main video)
+    scopeVids.forEach((v) => v.classList.toggle('is-on', v.dataset.skill === want));
+    playScopeVideo();
   }
   const backToPinned = () => { clearTimeout(skillClose); skillClose = setTimeout(() => openSkill(skillsShown ? skillPinned : null), 150); };
   const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
@@ -969,6 +1029,15 @@
   // comes back on the right). "click for more." under it moves it on by one; the stories themselves are links. ----
   const blTrack = document.querySelector('.bl-track');
   if (blTrack) {
+    // (2026-12-14) with only a few stories the row repeats them, so it still fills the screen; the repeats are for the
+    // eye and the mouse only (hidden from screen readers and the keyboard)
+    const blOwn = [...blTrack.querySelectorAll('.bl-card')];
+    for (let n = blOwn.length; n && n < 6; n += blOwn.length) blOwn.forEach((c) => {
+      const d = c.cloneNode(true);
+      d.setAttribute('aria-hidden', 'true');
+      d.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+      blTrack.appendChild(d);
+    });
     const blCards = [...blTrack.querySelectorAll('.bl-card')];
     const blN = blCards.length;
     const blMore = document.querySelector('.bl-more');
@@ -1042,9 +1111,11 @@
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
 
-  let rz;
+  // (2026-12-14) only when a size really changed: the observer also fires once as it starts, which built it all twice
+  const sizes = () => [probe.offsetWidth, probe.offsetHeight, document.querySelector('.stage').clientWidth].join();
+  let rz, built = sizes();
   new ResizeObserver(() => {
     clearTimeout(rz);
-    rz = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 100);
+    rz = setTimeout(() => { const s = sizes(); if (s === built) return; built = s; build(); ScrollTrigger.refresh(); }, 100);
   }).observe(probe);
 })();
