@@ -3,7 +3,8 @@
 // white page (white globe, black dots). Added 2026-11-20: dragging turns it in every
 // direction (sideways spins, up/down tilts), and the "nbo" / "cgn" labels turn it to show
 // that city's dot ("remote" lets it spin again).
-import createGlobe from 'https://cdn.jsdelivr.net/npm/cobe@0.6.3/+esm';
+// (2026-12-14: the globe is fetched and started only once the page has been scrolled near it, not as the page opens)
+let createGlobe = null;
 const canvas = document.getElementById("loc-canvas");
 if (canvas) {
   const NAIROBI = [-1.2921, 36.8219], COLOGNE = [50.9375, 6.9603];
@@ -100,7 +101,14 @@ if (canvas) {
       console.error("🚨 WebGL Crash: The browser's graphics engine refused to draw the globe.", error);
     }
   };
-  setTimeout(initGlobe, 150);
+  const wake = () => {
+    const f = window.V2 && window.V2.frames;                  // (no frames under reduced motion: started right away)
+    if (f && window.scrollY < f.about) return;
+    removeEventListener('scroll', wake);
+    import('https://cdn.jsdelivr.net/npm/cobe@0.6.3/+esm').then((m) => { createGlobe = m.default; initGlobe(); }).catch(() => {});
+  };
+  addEventListener('scroll', wake, { passive: true });
+  wake();
   // Registered before createGlobe, so it runs before phenomenon's own resize handler
   window.addEventListener("resize", () => {
     if (canvas.offsetWidth > 0) {

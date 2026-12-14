@@ -9,12 +9,14 @@
 html:has(body[data-page="about"]) { background: var(--void); }
 .ab-black {
   position: absolute; left: 0; top: 0; width: 100%;
-  height: calc(var(--f1) + var(--f2) + var(--f3));   /* the frames */
+  height: calc(var(--f1) + var(--f2));   /* the frames */
   background: var(--void);
 }
-/* the frames' heights in Figma units (--ab-h, --ab-h2, --ab-h3), the ring's middle in frame 2, and the frames'
-   heights on the page (--f1 - --f3): frame 1 at least a screen; frame 2 at least tall enough for the ring's
-   middle to reach the middle of the screen */
+/* the frames' heights in Figma units (--ab-h, --ab-h4) and on the page (--f1, --f2, --f4): frame 1 at least a screen.
+   Frame 2 (2026-12-14, the ring under the paragraph instead of behind it): the paragraph's top --story-top, its own
+   height --story-h (measured by about.js; the value here is its seven lines), --ring-gap, then the ring, whose middle
+   is at --ring-mid and whose tallest cards (at the screen's edges) reach --ring-half above and below it; the same gap
+   under it. */
 /* --au, the about page's unit (2026-11-29): Figma px, but the frames always span the screen's full width,
    so whatever Figma has cut by a frame's edge (FRED peeking in, "e-meet" at the left) stays cut by the
    screen's edge: on screens wider than the design's proportions the frames grow with the width (and get
@@ -22,10 +24,12 @@ html:has(body[data-page="about"]) { background: var(--void); }
 :root { --au: max(var(--u), var(--sw, 100vw) / 1512); }
 @media (max-width: 767px) { :root { --au: var(--u); } }
 :root {
-  --ab-h: 1377; --ab-h2: 1243; --ab-h3: 1294; --ab-h4: 1773; --ring-y: 623.6;
+  --ab-h: 1377; --ab-h4: 1773;
+  --story-top: calc(264 * var(--au)); --story-h: calc(7 * 73.6 * var(--u)); --ring-gap: calc(100 * var(--au));
+  --rk: 1; --ring-half: calc(234 * var(--au) * var(--rk));
+  --ring-mid: calc(var(--story-top) + var(--story-h) + var(--ring-gap) + var(--ring-half));
   --f1: max(calc(var(--ab-h) * var(--au)), var(--vh));
-  --f2: max(calc(var(--ab-h2) * var(--au)), calc(var(--ring-y) * var(--au) + var(--vh) / 2));
-  --f3: calc(var(--ab-h3) * var(--au));
+  --f2: calc(var(--ring-mid) + var(--ring-half) + var(--ring-gap));
   --f4: calc(var(--ab-h4) * var(--au));
 }
 
@@ -87,7 +91,7 @@ html:has(body[data-page="about"]) { background: var(--void); }
    250 (Figma's line gaps at that size) over him as in Figma, "you!" kept on the screen; the paragraph
    under FRED */
 @media (max-width: 767px) {
-  :root { --ab-h: 1320; --ab-h2: 1243; --ring-y: 490; }
+  :root { --ab-h: 1320; --rk: 1.3; --story-top: calc(120 * var(--au)); --story-h: calc(13 * 73.6 * var(--u)); }
   .ab-fred-set { --x: 8; --y: 240; --s: 1.1; }
   .ab-w { font-size: calc(250 * var(--au)); }
   .ab-w1 { --x: 30;  --y: 268.4; }
@@ -97,28 +101,26 @@ html:has(body[data-page="about"]) { background: var(--void); }
   .ab-copy { --x: 40; --y: 1090; width: calc(600 * var(--au)); font-size: max(14px, 30 * var(--au)); }
 }
 
-/* ---- frame 2 (Figma 236:31, 1512 x 1243), right under frame 1 ---- */
-/* (at least tall enough for the ring's middle to reach the middle of the screen) */
+/* ---- frame 2 (Figma 236:31), right under frame 1 ---- */
 .ab-story { position: absolute; left: 0; top: var(--f1); width: 100%; height: var(--f2); margin: 0; }
 .ab-story > * { position: absolute; margin: 0; }
-/* the paragraph: 96, -6%, centred in a 1132 column at 193 / 264, white flipping colour (so it turns dark over
-   the images); Figma's seven lines (measured) */
-/* 2026-11-30: the home page's "we combine our partners' ..." size (64, line-height 1.15), and centred on the band's
-   middle line (it is shorter than Figma's 96 px text was) */
+/* the paragraph: the home page's "we combine our partners' ..." size (64, -6%, line-height 1.15; 2026-11-30), centred,
+   white flipping colour; the ring stands under it (2026-12-14) */
 .ab-story-text {
-  left: calc(0.5 * (100% - var(--fw) * var(--au)) + 193 * var(--au)); top: calc(var(--ring-y) * var(--au)); translate: 0 -50%;
-  width: calc(1132 * var(--au));
+  /* (2026-12-09, the cofounder: wider, asked 1.5 x; 1.5 x 1132 is wider than the screen, so the widest that fits:
+     the frame less 20 each side, 1472, about 1.3 x, still centred) */
+  left: calc(0.5 * (100% - var(--fw) * var(--au)) + 20 * var(--au)); top: var(--story-top);
+  width: calc(1472 * var(--au));
   font-size: calc(64 * var(--u)); font-weight: 400; line-height: 1.15; letter-spacing: -0.06em;   /* (--u: exactly the home text's size) */
   text-align: center; text-wrap: balance; color: #fff; mix-blend-mode: difference;
 }
 .ab-story-text .wr-word { display: inline-block; }
 /* the ring (MTM's radial slider geometry, fitted to Figma's band: 355 tall in the middle, 467.9 at the
-   screen's edges, its middle at 623.6): ring radius 620, eye distance 1606 (MTM's 2.589 x the radius),
+   screen's edges): ring radius 620, eye distance 1606 (MTM's 2.589 x the radius),
    cards 284 x 355 (4:5), 27.5 degrees apart. The ring's middle line is this box's top; about.js turns it.
-   --rk: the ring's scale on top of --u (1 here). */
+   --rk: the ring's scale on top of --au (in :root: 1, phones 1.3). */
 .ab-ring {
-  --rk: 1;
-  left: 0; width: 100%; height: 0; top: calc(var(--ring-y) * var(--au));
+  left: 0; width: 100%; height: 0; top: var(--ring-mid);
   perspective: calc(1606 * var(--au) * var(--rk)); perspective-origin: 50% 0;
   pointer-events: none;
 }
@@ -133,105 +135,13 @@ html:has(body[data-page="about"]) { background: var(--void); }
 .ab-card-media > img + .ab-card-ph { display: none; }
 
 @media (max-width: 767px) {
-  /* frame 2 on phones: the paragraph 64 in the 780 column from 230, the ring 1.3 x, its middle at 490 (the
-     paragraph's middle, as in Figma) */
+  /* frame 2 on phones: the paragraph 64 in the 780 column, the ring under it 1.3 x */
   .ab-story-text { left: calc(20 * var(--au)); width: calc(780 * var(--au)); font-size: calc(64 * var(--au)); }
-  .ab-ring { --rk: 1.3; }
 }
 
-/* ---- frame 3 (Figma 236:35, 1512 x 1294; the clicked state 239:61), right under frame 2 ----
-   Everything in it is in frame-3 units (--t: --u on desktop; on phones the whole frame fitted to the
-   screen's width), from the frame's top left (--ty0: where the photo's frame starts). */
-.ab-team {
-  --t: var(--au); --ty0: 0px;
-  position: absolute; left: 0; top: calc(var(--f1) + var(--f2)); width: 100%; height: var(--f3); margin: 0;
-}
-.ab-team > * { position: absolute; margin: 0; }
-/* the photo's frame, the vignette and the dots' layer: the whole 1512 x 1294 frame, centred across */
-/* (the photo and its vignette zoom together inside a box that stays the frame's size, so the photo never
-   shows past the vignette: smaller, the vignette's black edge meets the black page; bigger, the box cuts it) */
-.ab-team-clip, .ab-team-dots {
-  left: calc(50% - 756 * var(--t)); top: var(--ty0);
-  width: calc(1512 * var(--t)); height: calc(1294 * var(--t));
-}
-.ab-team-clip { overflow: hidden; pointer-events: none; }
-.ab-team-clip-photo { background: var(--void); }   /* (hides the page's lines under the photo's box: its own copy shows them) */
-/* the lines over the photo: fixed to the screen like the page's own layer, the same look (v2.css .lines) */
-.ab-team > .ab-team-lines {
-  position: fixed; left: 0; top: 0; width: 100%; height: var(--vh);
-  mix-blend-mode: difference; pointer-events: none; overflow: hidden;
-  fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.45; stroke-linecap: round;
-  clip-path: inset(100% 0 0 0);       /* about.js opens it to the photo's box */
-}
-html:not(.motion) .ab-team-lines { display: none; }
-.ab-team-clip > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.ab-team-zoom { transform-origin: 50% 50%; }
-/* the photo (Figma: 1295 x 1941 turned 90 degrees, its box 1941 x 1295 at -127 / 0), cut to the frame */
-.ab-team-photo { overflow: hidden; pointer-events: none; }
-.ab-team-rot {
-  position: absolute; left: calc(-127 * var(--t)); top: 0; width: calc(1941 * var(--t)); height: calc(1295 * var(--t));
-  display: flex; align-items: center; justify-content: center;
-}
-.ab-team-rot img { flex: none; display: block; width: calc(1295 * var(--t)); height: calc(1941 * var(--t)); object-fit: cover; transform: rotate(90deg); }
-/* Figma's vignette: clear in the middle, black at the frame's edges (an ellipse 756 x 647.5) */
-.ab-team-vignette { background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0), #000); pointer-events: none; }
-/* the dots: 15 x 15 Sunbeam squares at Figma's spots (--dx / --dy, their top left), never smaller than 8 px,
-   each with a 44 px tap area */
-.ab-team-dots { pointer-events: none; }
-.ab-dot {
-  position: absolute; left: calc((var(--dx) + 7.5) * var(--t)); top: calc((var(--dy) + 7.5) * var(--t));
-  width: max(8px, 15 * var(--t)); height: max(8px, 15 * var(--t)); transform: translate(-50%, -50%);
-  padding: 0; border: 0; border-radius: 0; background: var(--sunbeam); cursor: pointer; pointer-events: auto;
-}
-.ab-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
-.ab-dot:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-/* the arrow from the clicked dot to its person (about.js fits Figma's arrow 4 between them) */
-.ab-team-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; }
-.ab-team-line path { fill: #fff; }
-.ab-team-line.is-on { opacity: 1; }
-/* "up here!!" (centred at 755.5, top 625, 491 wide) and the person (centred at 797.5, top 598, 491 wide):
-   24 px (the name 64), letter-spacing -1.44, centred, white flipping colour */
-.ab-team-hint, .ab-team-info {
-  top: calc(var(--ty0) + var(--hy) * var(--t)); left: calc(50% + (var(--hx) - 756 - 245.5) * var(--t)); width: calc(491 * var(--t));
-  font-size: max(12px, 24 * var(--t)); font-weight: 400; line-height: normal; letter-spacing: calc(-1.44 * var(--t));
-  text-align: center; text-wrap: balance; color: #fff; mix-blend-mode: difference;
-  transition: opacity 0.35s ease;
-}
-.ab-team-hint { --hx: 755.5; --hy: 625; }
-.ab-team-info { --hx: 797.5; --hy: 598; pointer-events: none; }
-.ab-team-info p { margin: 0; }
-.ab-pname { font-size: max(30px, 64 * var(--t)); }
-.ab-person { opacity: 0; transition: opacity 0.35s ease; }
-.ab-person.is-on { opacity: 1; }
-.ab-team.has-person .ab-team-hint { opacity: 0; }
-/* FRED peeking in at the top right, the caption and its arrow: one set from the caption's spot (1082 / -52
-   in Figma: the caption at 0 / 78, the arrow's box at 214 / 69.43, FRED's box, 333.6 square, at 236 / 0,
-   FRED 286.6 turned 79.61 degrees and flipped) in set units (--g3) */
-.ab-team-set { --g3: var(--t); left: calc(50% + (1082 - 756) * var(--t)); top: calc(var(--ty0) - 52 * var(--t)); width: 0; height: 0; pointer-events: none; }
-.ab-team-set > * { position: absolute; margin: 0; }
-.ab-team-ghost { left: calc(236 * var(--g3)); top: 0; width: calc(333.593 * var(--g3)); height: calc(333.593 * var(--g3)); display: flex; align-items: center; justify-content: center; }
-.ab-team-ghost img { flex: none; display: block; width: calc(286.588 * var(--g3)); height: calc(286.588 * var(--g3)); transform: rotate(79.61deg) scaleY(-1); }
-.ab-team-cap {
-  left: 0; top: calc(78 * var(--g3)); white-space: nowrap;
-  font-size: calc(24 * var(--g3)); font-weight: 400; line-height: normal; letter-spacing: -0.06em;
-  color: #fff; mix-blend-mode: difference;
-}
-.ab-team-arr { --g: var(--g3); left: calc(214 * var(--g3)); top: calc(69.43 * var(--g3)); width: calc(95.419 * var(--g3)); height: calc(86.572 * var(--g3)); display: flex; align-items: center; justify-content: center; }
-
-@media (max-width: 767px) {
-  /* frame 3 on phones: the whole frame fitted to the screen's width (--t = 820 / 1512 of --u), 200 under
-     the frame's top (FRED's set above it, 1.1 x so the caption is 12 px on a 375 screen, peeking in at the
-     right); the person 700 wide in the middle */
-  :root { --ab-h3: 962; }
-  .ab-team { --t: calc(var(--au) * 820 / 1512); --ty0: calc(200 * var(--au)); }
-  .ab-team-set { --g3: calc(var(--au) * 1.1); left: calc(254 * var(--au)); top: calc(20 * var(--au)); }
-  .ab-team-hint, .ab-team-info { left: calc(60 * var(--au)); width: calc(700 * var(--au)); letter-spacing: -0.06em; }
-  .ab-team-info { --hy: 560; }
-}
-
-/* ---- frame 4 (Figma 239:83, 1512 x 1773), right under frame 3, on the light page (the stage's own) ----
+/* ---- frame 4 (Figma 239:83, 1512 x 1773), right under frame 2, on the light page (the stage's own) ----
    Figma px from the frame's top left (the frame spans the screen: --au) */
-.ab-partners { position: absolute; left: 0; top: calc(var(--f1) + var(--f2) + var(--f3)); width: 100%; height: var(--f4); margin: 0; }
+.ab-partners { position: absolute; left: 0; top: calc(var(--f1) + var(--f2)); width: 100%; height: var(--f4); margin: 0; }
 .ab-partners > * { position: absolute; margin: 0; }
 /* the industries strip (2026-11-30, was the logo placeholders): across the whole screen at y 18, 53 high, running
    right to left, a full set every 40 s (still with reduced motion) */
@@ -292,5 +202,5 @@ html:not(.motion) .ab-team-lines { display: none; }
 }
 
 /* without the motion script the page simply scrolls (the stage is as tall as the frame and the footer) */
-html:not(.motion) .ab-hero, html:not(.motion) .ab-story, html:not(.motion) .ab-team, html:not(.motion) .ab-partners { position: relative; top: 0; }
+html:not(.motion) .ab-hero, html:not(.motion) .ab-story, html:not(.motion) .ab-partners { position: relative; top: 0; }
 html:not(.motion) .ab-card { visibility: visible; }

@@ -10,6 +10,15 @@
   if (window.v2SplitLines) window.v2SplitLines('.bp-body > p');
   const track = document.querySelector('.bp-track');
   if (!track) return;
+  // (2026-12-14) with only a few stories the row repeats them, so it still fills the screen; the repeats are for the
+  // eye and the mouse only (hidden from screen readers and the keyboard)
+  const bpOwn = [...track.querySelectorAll('.bp-card')];
+  for (let n = bpOwn.length; n && n < 6; n += bpOwn.length) bpOwn.forEach((c) => {
+    const d = c.cloneNode(true);
+    d.setAttribute('aria-hidden', 'true');
+    d.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+    track.appendChild(d);
+  });
   const cards = [...track.querySelectorAll('.bp-card')];
   const N = cards.length;
   const more = document.querySelector('.bp-more');

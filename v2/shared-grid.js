@@ -72,12 +72,14 @@
       const lineH = fsN * 1.2;
       const tagDown = isNaN(gapCss) ? Math.max(0, (fsN - fsT) / 2) : 0;            // a smaller tag sits level with the name (Figma: 4 lower for 24 / 16)
       items.forEach((it) => {
+        // a name wider than its card wraps within it (2026-12-14: the blog's long titles on tablets)
+        if (it.name) { const n = it.name.style; n.whiteSpace = n.width = ''; if (it.name.offsetWidth > it.w) { n.whiteSpace = 'normal'; n.width = it.w + 'px'; } }
         // a label row too narrow for the name and the tags side by side: the tags go under the name
         it.stack = !!(it.name && it.tag && it.name.offsetWidth + it.tag.offsetWidth + 0.75 * fs > it.w);
         const s = it.el.style;
         s.left = it.x + 'px'; s.top = it.top + 'px'; s.width = it.w + 'px'; s.height = it.h + 'px';
         if (it.name) { it.name.style.left = it.x + 'px'; it.name.style.top = (it.top + it.h + lgap) + 'px'; }
-        if (it.tag) { it.tag.style.left = (it.stack ? it.x : it.x + it.w) + 'px'; it.tag.style.top = (it.top + it.h + lgap + (it.stack ? lineH : tagDown)) + 'px'; }
+        if (it.tag) { it.tag.style.left = (it.stack ? it.x : it.x + it.w) + 'px'; it.tag.style.top = (it.top + it.h + lgap + (it.stack ? Math.max(lineH, it.name.offsetHeight) : tagDown)) + 'px'; }
         it.p = -1;
       });
       const bottom = Math.max(...items.map((it) => it.top + it.h + labelH));

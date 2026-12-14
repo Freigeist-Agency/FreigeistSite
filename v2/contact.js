@@ -26,10 +26,9 @@
         <label class="ct-field"><span class="ct-label">email</span><input name="email" type="email" autocomplete="email" required></label>
         <label class="ct-field"><span class="ct-label">company <i>(optional)</i></span><input name="company" autocomplete="organization"></label>
         <fieldset class="ct-field ct-topics"><legend class="ct-label">what is it about</legend>
-          <label><input type="checkbox" name="topic" value="thamani. (value)"><span>thamani. (value)</span></label>
-          <label><input type="checkbox" name="topic" value="mwelekeo. (direction)"><span>mwelekeo. (direction)</span></label>
-          <label><input type="checkbox" name="topic" value="uhai. (life)"><span>uhai. (life)</span></label>
-          <label><input type="checkbox" name="topic" value="uongozi. (leadership)"><span>uongozi. (leadership)</span></label>
+          <label><input type="checkbox" name="topic" value="branding"><span>branding.</span></label>
+          <label><input type="checkbox" name="topic" value="advertising"><span>advertising.</span></label>
+          <label><input type="checkbox" name="topic" value="consultation"><span>consultation.</span></label>
           <label><input type="checkbox" name="topic" value="not sure yet"><span>not sure yet.</span></label>
         </fieldset>
         <label class="ct-field ct-wide"><span class="ct-label">message</span><textarea name="message" rows="4" required></textarea></label>

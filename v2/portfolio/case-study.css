@@ -31,13 +31,15 @@
 
 /* what we did (24 px, 24 apart, at 18 / 1366) and the opening line (96 px, -10%, from 576, baseline 1542.8);
    Figma 1221 - 1724 */
-.cs-intro { height: calc(503 * var(--au)); }
+/* (2026-12-14: the line wraps when it is long, and the section grows with it; one line = Figma's 503) */
+.cs-intro { padding: calc(240.5 * var(--au)) 0 calc(166.5 * var(--au)) calc(576 * var(--au)); }
 .cs-services {
   left: calc(18 * var(--au)); top: calc(145 * var(--au));
   font-size: max(12px, 24 * var(--au)); line-height: 1; letter-spacing: -0.06em;
   color: var(--void);
 }
-.cs-anecdote { left: calc(576 * var(--au)); top: calc((1542.8 - 0.8465 * 96 - 1221) * var(--au)); font-size: calc(96 * var(--au)); }
+.cs-sec > .cs-anecdote { position: relative; }
+.cs-anecdote { width: calc(900 * var(--au)); white-space: normal; text-wrap: balance; font-size: calc(96 * var(--au)); }
 
 /* the story: 20 px, -6%, 1097 wide from 205 (Figma 1724), black; a blank line between paragraphs */
 .cs-text { padding: 0 0 0 calc(205 * var(--au)); }
@@ -50,6 +52,8 @@
 
 /* the numbers: 64 px, -10%, centred on 756, baseline 2430.7 (Figma's text ends at 2161, so 215.5 under it) */
 .cs-stats-sec { height: calc(324 * var(--au)); }   /* (Figma 2161 - 2485) */
+/* (2026-12-14) a project without numbers leaves the section out */
+.cs-text + .cs-gal { margin-top: calc(260 * var(--au)); }   /* (the outer cards rise 148 above the band) */
 .cs-stats { left: 0; width: 100%; text-align: center; top: calc(215.5 * var(--au)); font-size: calc(64 * var(--au)); }
 
 /* the gallery (Figma 244:140, the band 2485 - 3162; 44.5 under the numbers): the about page's curved gallery,
@@ -104,14 +108,17 @@ html.cs-in-gal .fred { opacity: 0 !important; }        /* FRED steps aside for t
   .cs-title { left: calc(16 * var(--au)); top: calc(150 * var(--au)); font-size: calc(150 * var(--au)); }
   .cs-cat { left: auto; right: calc(20 * var(--au)); width: auto; top: calc(90 * var(--au)); font-size: max(14px, 30 * var(--au)); }
   .cs-hero { left: calc(20 * var(--au)); top: calc(330 * var(--au)); width: calc(900 * var(--au)); height: calc(443 * var(--au)); }
-  .cs-intro { height: calc(420 * var(--au)); }
-  .cs-services { left: calc(20 * var(--au)); top: calc(40 * var(--au)); font-size: max(13px, 26 * var(--au)); }
-  .cs-anecdote { left: calc(20 * var(--au)); top: calc(160 * var(--au)); width: calc(780 * var(--au)); white-space: normal; font-size: calc(80 * var(--au)); line-height: 1.05; }
+  /* (2026-12-14) the services push the opening line down, so their list can be any length */
+  .cs-intro { padding: calc(40 * var(--au)) 0 calc(120 * var(--au)) calc(20 * var(--au)); }
+  .cs-sec > .cs-services { position: relative; left: 0; top: 0; margin-bottom: calc(35 * var(--au)); }
+  .cs-services { font-size: max(13px, 26 * var(--au)); }
+  .cs-anecdote { width: calc(780 * var(--au)); font-size: calc(80 * var(--au)); line-height: 1.05; }
   .cs-text { padding-left: calc(20 * var(--au)); }
   .cs-text > p:not(.wr-sr) { width: calc(780 * var(--au)); font-size: max(13px, 24 * var(--au)); }
   .cs-stats-sec { height: calc(260 * var(--au)); }
   .cs-stats { top: calc(140 * var(--au)); font-size: calc(64 * var(--au)); white-space: normal; }
   .cs-gal { --rk: 0.95; height: calc(560 * var(--au)); }
+  .cs-text + .cs-gal { margin-top: calc(180 * var(--au)); }
   .cs-bowl { top: calc(280 * var(--au)); }
   .cs-more { left: 50%; translate: -50% 0; top: auto; bottom: calc(20 * var(--au)); }
   .cs-end { height: calc(320 * var(--au)); }
