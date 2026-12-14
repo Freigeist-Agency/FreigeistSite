@@ -14,6 +14,17 @@
   document.documentElement.classList.add('motion');
 
   const work = document.querySelector('.pf-work');
+  // (2026-12-14) the grid's pattern is six cards long, and one loop must hold whole patterns: with another number of
+  // cards (the blog's four) they repeat until it does (4 -> 12); the repeats are hidden from screen readers and the keyboard
+  {
+    const own = ['.proj', '.proj-name', '.proj-tags'].map((q) => [...work.querySelectorAll(q)]), n = own[0].length;
+    for (let have = n; n && have % 6; have += n) own.forEach((list) => list.forEach((el) => {
+      const d = el.cloneNode(true);
+      d.setAttribute('aria-hidden', 'true'); d.setAttribute('data-copy', '');
+      if (d.matches('a')) d.tabIndex = -1;
+      work.appendChild(d);
+    }));
+  }
   const orig = [...work.querySelectorAll('.proj')];
   const N = orig.length;
   if (!N || !window.v2Grid) return;
@@ -26,7 +37,7 @@
     const cards = [...root.querySelectorAll('.proj')], names = [...root.querySelectorAll('.proj-name')], tags = [...root.querySelectorAll('.proj-tags')];
     // the copies are decoration for screen readers and the keyboard, but still links for the mouse and touch (2026-12-01)
     if (copy) [...cards, ...names, ...tags].forEach((el) => { el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-copy', ''); if (el.matches('a')) el.tabIndex = -1; });
-    cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.preload = copy ? 'none' : 'metadata'; v.pause(); } });
+    cards.forEach((c) => { const v = c.querySelector('video'); if (v) { v.preload = 'none'; v.pause(); } });
     [...cards, ...names, ...tags].forEach((el) => track.appendChild(el));
     sets.push({ cards, names, tags });
   };
@@ -55,6 +66,9 @@
 
   let u = 1, vh = 0, U = 1, LOOP = 1, J = 5, LOOPS = 20, TOP = 0, grid = null, G = null;
   let lastOff = null, linesTl = null, playing = new Set();
+  // (2026-12-14) phones and tablets: one video at a time, the card nearest the middle of the screen; the others show a
+  // still. With two or more playing, the browser runs the whole page at half its frame rate (measured: 30 instead of 60)
+  const single = matchMedia('(max-width: 1023px)');
 
   function render(s) {
     // (2026-11-30: the first 2 px are ignored: the browser rounds the start position, and that sliver
@@ -67,6 +81,7 @@
     const y = TOP - U - off;                                          // copy 1 starts at TOP when off = 0
     track.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
     const nowPlaying = new Set();
+    let mid = null, midDist = Infinity;
     G.items.forEach((it, i) => {
       const top = it.top + y;
       const on = top < vh && top + it.h + G.labelH > 0;
@@ -74,8 +89,12 @@
       if (!on) return;
       grid.apply(i, reduced ? 1 : grid.progress(i, top, vh));
       const v = it.el.querySelector('video');
-      if (v) nowPlaying.add(v);
+      if (!v) return;
+      if (!single.matches) { nowPlaying.add(v); return; }
+      const dist = Math.abs(top + it.h / 2 - vh / 2) - (playing.has(v) ? 0.08 * vh : 0);   // (the one playing keeps a small lead, so two never swap back and forth)
+      if (dist < midDist) { midDist = dist; mid = v; }
     });
+    if (mid) nowPlaying.add(mid);
     // only the videos on screen play
     playing.forEach((v) => { if (!nowPlaying.has(v)) v.pause(); });
     nowPlaying.forEach((v) => { if (!playing.has(v)) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } });
@@ -152,10 +171,14 @@
 
   // a new screen size (on phones and tablets also the address bar sliding in or out): rebuild and keep the
   // same place in the grid
-  let rz;
+  const sizes = () => [probe.offsetWidth, probe.offsetHeight, document.querySelector('.stage').clientWidth].join();
+  let rz, built = sizes();                                             // (2026-12-14: only when a size really changed)
   new ResizeObserver(() => {
     clearTimeout(rz);
     rz = setTimeout(() => {
+      const now = sizes();
+      if (now === built) return;
+      built = now;
       const f = (((current() % U) + U) % U) / U;
       build();
       const to = 2 * J * LOOP + f * U;

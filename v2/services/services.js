@@ -43,50 +43,11 @@
   const cta = document.querySelector('.sv-cta');
   const ctaVid = cta ? cta.querySelector('video') : null;
   const gal = document.querySelector('.sv-gal');
-  let tl, endPlay, svPlay, galPlay, ctaPlay, titleTrig, boxPlays = [];
+  let tl, endPlay, svPlay, ctaPlay, titleTrig, boxPlays = [];
   // "our library of individual skills." (2026-12-01): its lines rise out of their masks as it comes up the screen,
   // as "our. scope." on the home page (0.9 s power4.out, 0.2 s apart; back out faster going up)
   const titleLines = [...document.querySelectorAll('.sg-title .ws-in')];
-  const titleIn = gsap.timeline({ paused: true });
-  if (titleLines.length) {
-    gsap.set(titleLines, { yPercent: 105 });
-    titleIn.fromTo(titleLines, { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.2 });
-  }
-
-  // ---- The gallery (2026-11-30, in place of the circular ring): the about page's (../about/about.js), which is
-  // the MTM site's social slider geometry (mtm-coiffure js/radial-slider.js), turned by the scroll. A card u steps
-  // from the middle sits at theta = u x STEP: x = R sin(theta), z = R (1 - cos(theta)) toward the eye,
-  // rotateY(-theta); past 90 degrees it faces away (backface hidden). Card j (0, 1, 2, ...) sits at u = p - j:
-  // while p is below -OUT nothing shows; as p grows the first video comes in from the left, the others behind
-  // it. M card elements are reused (card j is element j mod M). Only the card nearest the middle plays its
-  // video, and only while the gallery is on screen (one playing video keeps the page smooth; MTM measured).
-  const RING = 620, STEP_DEG = 27.5, OUT = 3.4, RAD = Math.PI / 180;
-  const cardEls = gal ? [...gal.querySelectorAll('.sg-card')] : [];
-  const M = cardEls.length;
-  let ringK = 0, ringP = -OUT - 0.01, galOn = false, playing = null;
-  function syncVideo() {
-    const j = Math.round(ringP), el = j >= 0 && M ? cardEls[j % M] : null;
-    const v = galOn && el && el.__on ? el.querySelector('video') : null;
-    if (v === playing) return;
-    if (playing) playing.pause();
-    playing = v;
-    if (v) v.play().catch(() => {});
-  }
-  function renderRing(p) {
-    ringP = p;
-    if (!M || !ringK) return;
-    const shown = new Set();
-    for (let jj = Math.max(0, Math.ceil(p - OUT)); jj <= Math.floor(p + OUT); jj++) {
-      const u = p - jj, el = cardEls[jj % M], th = u * STEP_DEG * RAD;
-      el.style.transform = 'translate3d(' + (RING * Math.sin(th) * ringK).toFixed(2) + 'px,0,' + (RING * (1 - Math.cos(th)) * ringK).toFixed(2) + 'px) rotateY(' + (-u * STEP_DEG).toFixed(2) + 'deg)';
-      shown.add(el);
-    }
-    cardEls.forEach((el) => {
-      const on = shown.has(el);
-      if (el.__on !== on) { el.__on = on; el.style.visibility = on ? 'visible' : ''; }
-    });
-    syncVideo();
-  }
+  if (titleLines.length) gsap.set(titleLines, { yPercent: 105 });   // (2026-12-09: they rise in on the scroll, see build)
 
   // Frame 1's letters (Figma 229:180: the "Subtract" box at -114 / -151, frame 1079 tall so
   // y - 48.5) placed at the frame scale. Phones: the title (1338.6 x 547.8 in the frame, its middle
@@ -106,7 +67,7 @@
   }
 
   // ---- The pixel transition (2026-11-27), ported from the MTM site (mtm-coiffure js/checker.js) ----
-  // A grid of black blocks over the gallery (its ring included); every block gets a threshold t in 0..1
+  // A grid of black blocks over the page; every block gets a threshold t in 0..1
   // once, and shows once the transition's progress p >= t, hidden again while p < t, so scrolling back
   // reverses it (MTM's "appear" mode; 2026-11-27: the blocks cover the gallery). As on MTM: the blocks Figma already shows as black (its pixel edge, Figma 229:143: a
   // block is black there if its middle lies in one of Figma's tiles) get t in [0.04, 0.5), the rest
@@ -285,27 +246,7 @@
       defaults: { ease: 'none' },
       scrollTrigger: { start: 0, end: total, scrub: 0.2 },
     });
-    // the gallery's ring turns as you scroll: a quarter turn from the moment the gallery's top comes
-    // up from the bottom of the screen until the end of the page (at scroll speed, both ways)
-    const sGal = gal ? Math.max(0, gal.offsetTop - vh) : 0;
     tl.fromTo(pageParts, { y: 0 }, { y: -dPage, duration: dPage }, 0);
-    // the gallery: the first video slides in from the left, the others behind it, from when the gallery's top
-    // edge comes up from the bottom of the screen until its middle line is in the middle of the screen; by then
-    // the ring is full across the screen (the first video OUT steps right of the middle; power2.out; 2026-11-30,
-    // "fully in view at this point"); then it turns on at a steady 1 video per 0.35 screen heights of scroll
-    // until the page stops (the about page's pace)
-    const bowl = gal && gal.querySelector('.sg-bowl');
-    if (bowl && dPage > 0) {
-      const rk = parseFloat(getComputedStyle(gal).getPropertyValue('--rk')) || 1;   // build time only
-      ringK = u * rk;
-      const mid = gal.offsetTop + bowl.parentNode.offsetTop + bowl.offsetTop;      // the middle line on the page
-      const halfH = 335 * ringK;                                                  // half the tallest (edge) card
-      const s0 = Math.max(0, Math.min(dPage, mid - halfH - vh)), s1 = Math.max(s0 + 1, Math.min(dPage, mid - vh / 2));
-      const ringObj = { p: -OUT - 0.01 };
-      renderRing(ringObj.p);
-      tl.fromTo(ringObj, { p: -OUT - 0.01 }, { p: OUT, duration: s1 - s0, ease: 'power2.out', immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, s0);
-      if (dPage > s1) tl.fromTo(ringObj, { p: OUT }, { p: OUT + (dPage - s1) / (0.35 * vh), duration: dPage - s1, immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, s1);
-    }
     gsap.set(['.end-video', '.end-bg'], { autoAlpha: 0 });
     if (scBox && fullBox) tl.fromTo(scBox, fromBox, { ...fullBox, duration: dEnd, ease: 'sine.inOut', immediateRender: false }, sEnd);
     tl
@@ -350,7 +291,8 @@
     if (titleTrig) titleTrig.kill();
     if (gTitle && titleLines.length) {
       const at = Math.max(0, Math.min(dPage, gal.offsetTop + gTitle.offsetTop - 0.85 * vh));
-      titleTrig = ScrollTrigger.create({ start: at, onEnter: () => titleIn.timeScale(1).play(), onLeaveBack: () => titleIn.timeScale(1.8).reverse() });
+      // (2026-12-09) on the scroll, not on a timer (fast scrolling broke it)
+      tl.fromTo(titleLines, { yPercent: 105 }, { yPercent: 0, duration: 0.25 * vh, ease: 'power4.out', stagger: 0.05 * vh, immediateRender: false }, at);
     }
     if (logo) logo.attach(tl, { u, vh, oy: Math.max(0, (vh - 982 * u) / 2) });
     if (window.v2RevealLines) window.v2RevealLines(tl, { vh });
@@ -362,10 +304,6 @@
     if (ctaPlay) ctaPlay.kill();
     if (cta && ctaVid) ctaPlay = ScrollTrigger.create({ start: Math.max(0, cta.offsetTop - vh), end: sHand,  // until the footer video takes over
       onToggle: (self) => (self.isActive ? ctaVid.play().catch(() => {}) : ctaVid.pause()) });
-    // the gallery's videos play while the gallery is on screen
-    if (galPlay) galPlay.kill();
-    if (gal) galPlay = ScrollTrigger.create({ start: sGal, end: sEnd + dEnd,
-      onToggle: (self) => { galOn = self.isActive; syncVideo(); } });
     // each section's box video plays only while its box is on screen
     boxPlays.forEach((t) => t.kill());
     boxPlays = secs.map((s) => {
@@ -386,7 +324,9 @@
 
   // the running texts' line reveal, as on the home page (../shared-reveal.js, 2026-11-30)
   if (window.v2SplitLines) window.v2SplitLines('.sv-copy, .sv-text');
+  // (2026-12-14) only when a size really changed: the observer also fires once as it starts, which built it all twice
+  const sizes = () => [probe.offsetWidth, probe.offsetHeight, document.querySelector('.stage').clientWidth].join();
   build();
-  let rz;
-  new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 100); }).observe(probe);
+  let rz, built = sizes();
+  new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const s = sizes(); if (s === built) return; built = s; build(); ScrollTrigger.refresh(); }, 100); }).observe(probe);
 })();

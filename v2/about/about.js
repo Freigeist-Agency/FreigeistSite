@@ -43,9 +43,8 @@
   const hero = document.querySelector('.ab-hero');
   // the page's pieces move one by one, not as one group: a moving group would cut its words off from
   // what is behind them, and their colour flip (difference) would stop working
-  const pageParts = ['.ab-black', '.ab-fred', '.ab-w', '.ab-fred-cap', '.ab-arrow', '.ab-copy', '.ab-ring', '.ab-story-text', '.ab-team > :not(.ab-team-lines):not(.ab-team-set)', '.ab-team-set > *', '.ab-partners > :not(.ab-pt-set)', '.ab-pt-set > *'];
+  const pageParts = ['.ab-black', '.ab-fred', '.ab-w', '.ab-fred-cap', '.ab-arrow', '.ab-copy', '.ab-ring', '.ab-story-text', '.ab-partners > :not(.ab-pt-set)', '.ab-pt-set > *'];
   const partners = document.querySelector('.ab-partners');
-  const team = document.querySelector('.ab-team');
   const story = document.querySelector('.ab-story');
   const storyText = document.querySelector('.ab-story-text');
   let tl, endPlay, wordTriggers = [];
@@ -59,8 +58,10 @@
   const fredSet = document.querySelector('.ab-fred-set');
   gsap.set(wordIns, { yPercent: 105 });
   if (fredSet) gsap.set(fredSet, { y: () => window.innerHeight * 1.1 });
+  // (2026-12-09) the words come in on the page loading (not a scroll); once the page is scrolled, the scroll
+  // takes them over, so the intro jumps to its end
   function intro() {
-    gsap.timeline()
+    gsap.timeline({ onUpdate() { if ((window.WFM && window.WFM.lenis ? window.WFM.lenis.scroll : window.scrollY) > 0.05 * window.innerHeight) this.progress(1); } })
       .to(wordIns, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.2 }, 0)
       .to(fredSet, { y: 0, duration: 1.4, ease: 'power4.out', clearProps: 'transform' }, 0.15);
   }
@@ -73,8 +74,6 @@
       mo.observe(ld, { attributes: true, attributeFilter: ['class'] });
     }
   }
-  const wordOut = (w) => gsap.to(w, { yPercent: -105, duration: 0.6, ease: 'power2.in', overwrite: true });
-  const wordIn = (w) => gsap.to(w, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true });
 
   // ---- Frame 2's paragraph, split into words once (the lines are worked out from them at every build) ----
   // As the home page's paragraph reveal (v2.js, ported from mtm-coiffure js/word-reveal.js): one
@@ -128,22 +127,20 @@
   function build() {
     if (tl) { tl.scrollTrigger.kill(); tl.kill(); }
     if (logo) logo.measure();                                        // the logo block: hero block -> navbar (../shared-logo.js)
-    gsap.set('.ab-team-zoom', { clearProps: 'scale' });
     gsap.set([...pageParts, '.end-bg', '.end-video', '.foot-word', '.foot-mail', '.foot-col'], { clearProps: 'transform' });
-    // the story text is centred on the band's middle line (about.css): half its height up, kept by GSAP with the
-    // page's moves (GSAP turns the CSS translate off once it moves an element)
-    if (storyText) gsap.set(storyText, { yPercent: -50 });
     gsap.set('.end-video', { clearProps: 'width,height,left,top' });
 
     const { u, vh, au } = measure();
+    // the paragraph's own height places the ring under it (about.css --ring-mid); build time only
+    if (storyText) document.documentElement.style.setProperty('--story-h', storyText.offsetHeight + 'px');
     const small = matchMedia('(max-width: 767px)').matches;
     const W = document.querySelector('.stage').clientWidth;
     const hold = 40 * u;
 
-    // frame 1 and frame 2 scroll up like a normal page, with one stop: frame 2 holds (H) while the gallery's
-    // band is in the middle of the screen; the page then runs on until frame 2's bottom reaches the bottom of
+    // frame 1 and frame 2 scroll up like a normal page, with one stop: frame 2 holds (H) while the gallery
+    // is in the middle of the screen; the page then runs on until the last frame's bottom reaches the bottom of
     // the screen (dPage of page movement in all, taking dPage + H of scroll)
-    const last = partners || team || story || hero;
+    const last = partners || story || hero;
     const dPage = Math.max(0, last.offsetTop + last.offsetHeight - vh);
     const ring = document.querySelector('.ab-ring');
     const rk = ring ? (parseFloat(getComputedStyle(ring).getPropertyValue('--rk')) || 1) : 1;   // build time only
@@ -216,11 +213,11 @@
       .set({}, {}, total);                               // keeps the timeline as long as the scroll
 
     // ---- frame 2's choreography ----
-    // 2026-11-30: the paragraph fills in word by word (../shared-reveal.js v2FillWords, the cofounder's reference
-    // recording; it was a line-by-line rise), from when its first line comes up past 85% of the screen until the
-    // hold is 60% through. While the fill runs through the last two lines the first image slides in from the
-    // left to the middle (power2.out); from then on the ring turns at a steady 1 image per 0.35 screen heights
-    // of scroll, through the hold and while the frame scrolls away.
+    // the paragraph fills in word by word (../shared-reveal.js v2FillWords, 2026-11-30) as it comes up the screen, from
+    // its first line at 85% of the screen until its last line is at 55%. (2026-12-14) The ring stands under it, so it
+    // comes after: as on the services page's former gallery, the first image slides in from the left, the others behind
+    // it, while the ring comes up the screen (power2.out), full across by the time it is in the middle; from then on it
+    // turns at a steady 1 image per 0.35 screen heights of scroll, through the stop and while it scrolls away.
     if (story && words.length) {
       const fs = parseFloat(getComputedStyle(storyText).fontSize);
       const lines = [];
@@ -228,64 +225,35 @@
         const mid = w.offsetTop + w.offsetHeight / 2, l = lines[lines.length - 1];
         if (!l || Math.abs(mid - l.mid) > 0.4 * fs) lines.push({ mid, words: [w] }); else l.words.push(w);
       });
-      const textTop = story.offsetTop + storyText.offsetTop - storyText.offsetHeight / 2;   // (centred: translate -50%)
+      const textTop = story.offsetTop + storyText.offsetTop;
       const t0 = Math.max(0, Math.min(sC, textTop + lines[0].mid - 0.85 * vh));   // the first line on the page at 85%
-      const t1 = sC + 0.6 * H;                                                    // the fill is complete
-      const step = window.v2FillWords ? window.v2FillWords(tl, words, t0, t1) || 0 : 0;
-      const before = lines.length > 2 ? lines.slice(0, -2).reduce((s, l) => s + l.words.length, 0) : 0;
-      // the first image: from out of sight on the left (p = -OUT) to the middle (p = 0) over the last two lines
-      const sSlide = Math.min(t1 - 1, t0 + before * step), eSlide = t1;
+      const t1 = Math.max(t0 + 1, Math.min(sC, textTop + lines[lines.length - 1].mid - 0.55 * vh));   // the last line at 55%: complete
+      if (window.v2FillWords) window.v2FillWords(tl, words, t0, t1);
+      // the ring's tallest cards come up from the bottom of the screen at sSlide; its middle is at the screen's at eSlide
+      const sSlide = Math.max(0, Math.min(sC - 1, bandMid - 234 * ringK - vh)), eSlide = sC;
       const ringEnd = scrollAt(dPage);                                                  // the frame's bottom at the screen's
       const rate = 1 / (0.35 * vh);
       const ringObj = { p: -OUT - 0.01 };
       renderRing(ringObj.p);
-      tl.fromTo(ringObj, { p: -OUT - 0.01 }, { p: 0, duration: eSlide - sSlide, ease: 'power2.out', immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, sSlide)
-        .fromTo(ringObj, { p: 0 }, { p: (ringEnd - eSlide) * rate, duration: ringEnd - eSlide, immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, eSlide);
+      tl.fromTo(ringObj, { p: -OUT - 0.01 }, { p: OUT, duration: eSlide - sSlide, ease: 'power2.out', immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, sSlide)
+        .fromTo(ringObj, { p: OUT }, { p: OUT + (ringEnd - eSlide) * rate, duration: ringEnd - eSlide, immediateRender: false, onUpdate: () => renderRing(ringObj.p) }, eSlide);
       frames.storyText = t1;
     }
 
-    // ---- frame 3: the photo (and its dots) zooms from 95% to 102% as the frame scrolls in, from its top
-    // at the bottom of the screen to its top at the top (or as far as the page goes) ----
-    if (team) {
-      const z0 = scrollAt(Math.max(0, Math.min(dPage, team.offsetTop - vh)));
-      const z1 = scrollAt(Math.max(0, Math.min(dPage, team.offsetTop)));
-      tl.fromTo('.ab-team-zoom', { scale: 0.95 }, { scale: 1.02, duration: Math.max(1, z1 - z0), ease: 'none', immediateRender: true }, z0);
-      frames.team = z1;
-    }
-
-    // the lines over the team photo (2026-11-29): the same lines, shown only inside the photo's box as it
-    // crosses the screen (its top on the page and height measured here; per update only gsap's own value)
     const onUpdates = [];                                             // (all run on the timeline's every update)
-    const teamLines = team && team.querySelector('.ab-team-lines');
-    const photoClip = team && team.querySelector('.ab-team-clip-photo');
-    if (teamLines && photoClip) {
-      const top0 = team.offsetTop + photoClip.offsetTop, hClip = photoClip.offsetHeight;
-      let last = '', lastVB = '';
-      const mainLines = document.querySelector('svg.lines');
-      const clipLines = () => {
-        const vb = mainLines.getAttribute('viewBox');                  // the page's lines slide their view with the scroll
-        if (vb !== lastVB) { lastVB = vb; teamLines.setAttribute('viewBox', vb); }
-        const top = top0 + (gsap.getProperty(photoClip, 'y') || 0), bottom = top + hClip;
-        const v = bottom <= 0 || top >= vh ? 'inset(100% 0 0 0)' : 'inset(' + Math.max(0, top).toFixed(1) + 'px 0 ' + Math.max(0, vh - bottom).toFixed(1) + 'px 0)';
-        if (v !== last) { last = v; teamLines.style.clipPath = v; }
-      };
-      onUpdates.push(clipLines);
-      clipLines();
-    }
-
     // the line elements, the home page's own: drawing from the top, white on the black, ending under
     // the rising footer
-    // 2026-11-30: two sets. The first stops at the team section's end ("click the other ghost's dot ..."): it is cut
+    // 2026-11-30: two sets. The first stops at the black page's end (under the ring): it is cut
     // off at that edge as it scrolls up the screen; the second starts at the middle of the partners section
     // ("all of our partners ..."): its lines enter at that line once it has come up to 85% of the screen (as
     // the services page's black section, shared-lines.js enterY), only show below it, and run on under the
     // rising footer. Both cuts follow the page's own move (GSAP's value, nothing measured per frame).
     const lines1 = document.querySelector('svg.lines:not(.lines-2)'), lines2 = document.querySelector('.lines-2');
     const blackEl = document.querySelector('.ab-black');
-    const teamEnd = team ? team.offsetTop + team.offsetHeight : null;
+    const blackEnd = story ? story.offsetTop + story.offsetHeight : null;
     const pMid = partners ? partners.offsetTop + partners.offsetHeight / 2 : null;
-    const two = !!(lines2 && teamEnd !== null && pMid !== null);
-    const end1 = two ? scrollAt(Math.min(dPage, teamEnd)) : sEnd + dEnd;
+    const two = !!(lines2 && blackEnd !== null && pMid !== null);
+    const end1 = two ? scrollAt(Math.min(dPage, blackEnd)) : sEnd + dEnd;
     if (window.v2BuildLines) window.v2BuildLines(tl, { W, vh, u, small, total, startScroll: 0, endScroll: end1 });
     if (window.v2BuildLines && two) {
       const p2 = Math.max(0, Math.min(dPage, pMid - 0.85 * vh));                // page move when the middle is at 85%
@@ -295,7 +263,7 @@
       let c1 = '', c2 = '';
       const cut = () => {
         const y = gsap.getProperty(blackEl, 'y') || 0;                         // the page's move (negative)
-        const e1 = teamEnd + y, e2 = pMid + y;                                 // the two edges on the screen
+        const e1 = blackEnd + y, e2 = pMid + y;                                 // the two edges on the screen
         const v1 = e1 >= vh ? 'none' : 'inset(0 0 ' + Math.min(vh, vh - e1).toFixed(1) + 'px 0)';
         const v2 = e2 <= 0 ? 'none' : 'inset(' + Math.min(vh, e2).toFixed(1) + 'px 0 0 0)';
         if (v1 !== c1) { c1 = v1; lines1.style.clipPath = v1; }
@@ -311,11 +279,11 @@
     // the closing video plays only from the moment it starts rising into view
     // each word leaves as its top nears the top of the screen (12% down), but not before a tenth of a screen
     // of scroll (the page moves at scroll speed here, before frame 2's stop)
-    wordTriggers.forEach((t) => t.kill());
-    wordTriggers = wordIns.map((w) => {
+    // (2026-12-09) on the scroll, not on a timer (fast scrolling broke it): out over 15% of a screen
+    wordIns.forEach((w) => {
       const word = w.closest('.ab-w');
       const at = Math.max(0.1 * vh, word.offsetTop - 0.12 * vh);
-      return ScrollTrigger.create({ start: at, onEnter: () => wordOut(w), onLeaveBack: () => wordIn(w) });
+      tl.fromTo(w, { yPercent: 0 }, { yPercent: -105, duration: 0.15 * vh, ease: 'power2.in', immediateRender: false }, at);
     });
     if (endPlay) endPlay.kill();
     endPlay = ScrollTrigger.create({ start: sEnd,
@@ -325,77 +293,10 @@
 
   // the running texts' line reveal, as on the home page (../shared-reveal.js, 2026-11-30)
   if (window.v2SplitLines) window.v2SplitLines('.ab-copy, .ab-pt-text');
+  // (2026-12-14) only when a size really changed: the observer also fires once as it starts, which built it all twice
+  const sizes = () => [probe.offsetWidth, probe.offsetHeight, stageEl.clientWidth].join();
   build();
-  let rz;
-  const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 100); });
+  let rz, built = sizes();
+  const ro = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { const s = sizes(); if (s === built) return; built = s; build(); ScrollTrigger.refresh(); }, 100); });
   ro.observe(probe); ro.observe(stageEl);   // (the stage too: a wider screen at the same height keeps --u but not --au)
-})();
-
-// ---- Frame 3's dots (Figma 236:35 -> 239:61, 2026-11-29): no animation library needed, so they work without
-// motion too. A click on a dot (a tap on phones) shows that person in the middle in place of "up here!!"
-// and fits Figma's arrow 4 from the dot to them; clicking the same dot again, or Escape, closes it. The
-// arrow: Figma's own drawing (in its own 439.9 x 465.8 units, from its start S to its tip E), turned, sized
-// and if need be mirrored so that S sits by the dot (28.6 from its middle, as in Figma) and E at the top
-// corner of the person's name nearest the dot (Figma: 66.5 left of the middle, 2 below the top), or under
-// the person for the dots below them; mirrored so that its bend is on its upper side. Measured on click.
-(() => {
-  const team = document.querySelector('.ab-team');
-  if (!team) return;
-  const layer = team.querySelector('.ab-team-dots'), svg = team.querySelector('.ab-team-line'), info = team.querySelector('.ab-team-info');
-  const dots = [...team.querySelectorAll('.ab-dot')], people = [...team.querySelectorAll('.ab-person')];
-  const S = [0.92, 465.6], E = [439.6, 47.2], APEX = [224, 15];
-  let open = null;
-  // where an element's middle / box is, in the dots layer's own (unscaled) pixels
-  const boxIn = (el) => {
-    let x = 0, y = 0, n = el;
-    while (n && n !== team) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-    return { x: x - layer.offsetLeft, y: y - layer.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
-  };
-  function fit(dot, person) {
-    const W = layer.offsetWidth, Hh = layer.offsetHeight;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
-    const d = boxIn(dot), p = boxIn(person), name = person.querySelector('.ab-pname');
-    const dx = d.x, dy = d.y;                                          // (a dot is placed by its middle: translate -50%)
-    const cx = p.x + p.w / 2, below = dy > p.y + p.h;
-    const k = name ? parseFloat(getComputedStyle(name).fontSize) / 64 : 1;   // px per Figma px (the name is 64)
-    const bx = cx + (dx < cx ? -1 : 1) * 66.5 * k;
-    const by = below ? p.y + p.h + 8 * k : p.y + 2 * k;
-    const len = Math.hypot(bx - dx, by - dy) || 1;
-    const ax = dx + (bx - dx) / len * 28.6 * k, ay = dy + (by - dy) / len * 28.6 * k;
-    // the similarity S -> A, E -> B, with or without a mirror across S-E first
-    const vx = E[0] - S[0], vy = E[1] - S[1], wx = bx - ax, wy = by - ay;
-    const s = Math.hypot(wx, wy) / Math.hypot(vx, vy);
-    const rot = Math.atan2(wy, wx) - Math.atan2(vy, vx);
-    const mat = (mirror) => {
-      // m = R(rot) * s * F, F = the mirror across the line along v (or none); then translate S -> A
-      const al = Math.atan2(vy, vx), c2 = Math.cos(2 * al), s2 = Math.sin(2 * al);
-      const F = mirror ? [c2, s2, s2, -c2] : [1, 0, 0, 1];
-      const cr = Math.cos(rot) * s, sr = Math.sin(rot) * s;
-      const a = cr * F[0] - sr * F[2], b = sr * F[0] + cr * F[2], c = cr * F[1] - sr * F[3], dd = sr * F[1] + cr * F[3];
-      const e = ax - (a * S[0] + c * S[1]), f = ay - (b * S[0] + dd * S[1]);
-      return [a, b, c, dd, e, f];
-    };
-    const apexY = (m) => m[1] * APEX[0] + m[3] * APEX[1] + m[5];
-    const m0 = mat(false), m1 = mat(true);
-    const m = apexY(m0) <= apexY(m1) ? m0 : m1;
-    svg.querySelector('path').setAttribute('transform', 'matrix(' + m.map((v) => v.toFixed(4)).join(' ') + ')');
-  }
-  function show(id) {
-    open = id;
-    team.classList.toggle('has-person', !!id);
-    dots.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.person === id)));
-    people.forEach((p) => {
-      const on = p.dataset.person === id;
-      if (on) p.hidden = false;
-      p.classList.toggle('is-on', on);
-      if (!on) p.hidden = true;
-    });
-    const dot = dots.find((b) => b.dataset.person === id), person = people.find((p) => p.dataset.person === id);
-    if (dot && person) { fit(dot, person); svg.classList.add('is-on'); } else svg.classList.remove('is-on');
-  }
-  dots.forEach((b) => b.addEventListener('click', () => show(open === b.dataset.person ? null : b.dataset.person)));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) show(null); });
-  // the page's layout changes with the screen: fit the arrow again
-  let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (open) show(open); }, 150); });
 })();
