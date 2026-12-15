@@ -943,9 +943,9 @@
   // (2026-12-09) our. scope.'s videos, one per skill: only the one showing plays, and only while the section is on screen
   // (2026-12-09) our. scope.'s copy of the lines shows the same slice as the page's (shared-lines.js moves its view)
   {
-    const src = document.querySelector('.lines'), dst = document.querySelector('.os-lines');
-    if (src && dst) {
-      const sync = () => { const vb = src.getAttribute('viewBox'); if (vb) dst.setAttribute('viewBox', vb); };
+    const src = document.querySelector('.lines'), dsts = [...document.querySelectorAll('.os-lines')];
+    if (src && dsts.length) {
+      const sync = () => { const vb = src.getAttribute('viewBox'); if (vb) dsts.forEach((d) => d.setAttribute('viewBox', vb)); };
       new MutationObserver(sync).observe(src, { attributes: true, attributeFilter: ['viewBox'] });
       sync();
     }

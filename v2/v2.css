@@ -921,9 +921,12 @@ html.menu-open .menu { transform: translateY(0); }
   stroke: #fff;
   /* fine and soft, so they stay in the background (2026-11-22: was 1.25px at full strength) */
   stroke-width: 0.75px;
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.1125;   /* (2026-12-15, the cofounder: a quarter of 0.45, so they never get in the way of reading) */
   stroke-linecap: round;
 }
+/* (2026-12-15) the copy for dark backgrounds: adds light only where the page is dark (screen), so with the faint
+   lines above the black sections show them at their old strength (0.45) and the light page barely changes */
+.lines-dark { mix-blend-mode: screen; fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.38; stroke-linecap: round; }
 html:not(.motion) .lines { display: none; }
 
 /* "show more" (Figma 208:6): 64 px, underlined, centred under the last project's card (centre 755.5,
@@ -1401,7 +1404,8 @@ html:not(.motion) .ab-fields { position: relative; top: 0; }
 /* (2026-12-09) the page's lines again inside our. scope. (under its video): the section paints the page's colour
    around its box, which would cover the page's own lines. Same frame as .lines (v2.js keeps the view in step). */
 .os-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: difference; pointer-events: none; overflow: hidden;
-  fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.45; stroke-linecap: round; }
+  fill: none; stroke: #fff; stroke-width: 0.75px; stroke-opacity: 0.1125; stroke-linecap: round; }
+.os-lines-dark { mix-blend-mode: screen; stroke-opacity: 0.38; }
 html:not(.motion) .os-lines { display: none; }
 
 /* (2026-12-09, the cofounder) no list of services in the home page's about section any more. It stays in the page,
