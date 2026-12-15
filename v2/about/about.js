@@ -266,7 +266,7 @@
         const e1 = blackEnd + y, e2 = pMid + y;                                 // the two edges on the screen
         const v1 = e1 >= vh ? 'none' : 'inset(0 0 ' + Math.min(vh, vh - e1).toFixed(1) + 'px 0)';
         const v2 = e2 <= 0 ? 'none' : 'inset(' + Math.min(vh, e2).toFixed(1) + 'px 0 0 0)';
-        if (v1 !== c1) { c1 = v1; lines1.style.clipPath = v1; }
+        if (v1 !== c1) { c1 = v1; lines1.style.clipPath = v1; const d1 = document.querySelector('.lines-dark'); if (d1) d1.style.clipPath = v1; }   // (2026-12-15: and its copy for dark backgrounds)
         if (v2 !== c2) { c2 = v2; lines2.style.clipPath = v2; }
       };
       onUpdates.push(cut);

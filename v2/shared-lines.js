@@ -29,7 +29,24 @@
     if (!svg) all.id = 'v2-lines';
     linesSvg.appendChild(all);
     linesSvg.setAttribute('viewBox', `0 0 ${W} ${vh}`);
-    gsap.set(linesSvg, { opacity: 1 });
+    // (2026-12-15) the lines are faint on the light page; a second copy that only lights up dark backgrounds
+    // (screen) keeps them as visible as before over the black sections. It shows the same lines (<use>).
+    let darkSvg = null;
+    if (!svg) {
+      darkSvg = linesSvg.nextElementSibling && linesSvg.nextElementSibling.classList.contains('lines-dark') ? linesSvg.nextElementSibling : null;
+      if (!darkSvg) {
+        darkSvg = document.createElementNS(SVGNS, 'svg');
+        darkSvg.setAttribute('class', 'lines lines-dark');
+        darkSvg.setAttribute('aria-hidden', 'true');
+        darkSvg.setAttribute('preserveAspectRatio', 'none');
+        const use = document.createElementNS(SVGNS, 'use');
+        use.setAttribute('href', '#v2-lines');
+        darkSvg.appendChild(use);
+        linesSvg.after(darkSvg);
+      }
+    }
+    const layers = darkSvg ? [linesSvg, darkSvg] : linesSvg;
+    gsap.set(layers, { opacity: 1 });
     const lead = 0.85 * vh;                      // the drawn tip sits 85% down the screen
     // enterY (2026-11-27, the services page's black section): the lines that start at startScroll
     // enter at this height instead of at the tip's; their tip then runs down to its usual height
@@ -101,12 +118,14 @@
     // at its own speed (screen y = strip y - s x scroll). Steps aside over the full-screen video.
     const view = { y: 0 };
     const place = () => {
-      linesSvg.setAttribute('viewBox', `0 ${view.y.toFixed(1)} ${W} ${vh}`);
+      const vb = `0 ${view.y.toFixed(1)} ${W} ${vh}`;
+      linesSvg.setAttribute('viewBox', vb);
+      if (darkSvg) darkSvg.setAttribute('viewBox', vb);
       groups.forEach(([g, s]) => g.setAttribute('transform', `translate(0 ${((1 - s) * view.y).toFixed(1)})`));
     };
     tl.fromTo(view, { y: 0 }, { y: total, duration: total, onUpdate: place }, 0);
     // a page with nothing to step aside for leaves hideFrom out (the services page)
-    if (hideFrom != null) tl.to(linesSvg, { opacity: 0, duration: 150 * u }, hideFrom)
-      .to(linesSvg, { opacity: 1, duration: 150 * u, immediateRender: false }, hideTo);
+    if (hideFrom != null) tl.to(layers, { opacity: 0, duration: 150 * u }, hideFrom)
+      .to(layers, { opacity: 1, duration: 150 * u, immediateRender: false }, hideTo);
   };
 })();
