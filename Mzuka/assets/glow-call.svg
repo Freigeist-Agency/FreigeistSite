@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="657.443" viewBox="0 0 650 657.443" preserveAspectRatio="none">
+<filter id="b" filterUnits="userSpaceOnUse" x="-400" y="-400" width="1600" height="1600" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="32.25"/></filter>
+<g filter="url(#b)"><path d="M-42.8 -264.7L2.9 12L94.4 565.5L406 653L593 705.5L593 857.4L-200 857.4L-200 -264.7Z" fill="#F6B80D" fill-opacity="0.86"/><path d="M-34.3 -66.2L1.7 151.5L73.6 586.9L318.7 655.7L465.8 697L465.8 857.4L-200 857.4L-200 -66.2Z" fill="#1E6883" fill-opacity="0.86"/><path d="M-25.8 143.3L0 298.4L51.6 608.4L227.3 657.4L332.8 686.9L332.8 857.4L-200 857.4L-200 143.3Z" fill="black" fill-opacity="0.86"/></g>
+<rect width="650" height="657.443" fill="#fff" fill-opacity=".18"/>
+</svg>
