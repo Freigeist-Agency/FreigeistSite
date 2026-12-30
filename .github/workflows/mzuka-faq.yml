@@ -1,0 +1,135 @@
+name: Mzuka FAQ weekly order
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: mzuka-faq
+  cancel-in-progress: false
+
+jobs:
+  rank-faq:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Rank FAQ entries
+        env:
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+        run: python3 scripts/faq-rank/rank.py
+
+      - name: Check allowed changes and commit to staging
+        id: commit
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+
+          ALLOWED = {"Mzuka/index.html", "Mzuka/faq/faq-order.json"}
+          status = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
+          if not status:
+              print("No changes to commit.")
+              sys.exit(0)
+
+          changed = set()
+          for line in status:
+              path = line[3:].split(" -> ")[-1].strip()
+              changed.add(path)
+
+          extra = changed - ALLOWED
+          if extra:
+              raise SystemExit(f"Unexpected modified files: {sorted(extra)}")
+
+          def strip_faq(text: str) -> str:
+              text = re.sub(r"(?s)<!-- faq-ld:start -->.*?<!-- faq-ld:end -->", "<!-- faq-ld:start --><!-- faq-ld:end -->", text)
+              return re.sub(r"(?s)<!-- faq:start -->.*?<!-- faq:end -->", "<!-- faq:start --><!-- faq:end -->", text)
+
+          if "Mzuka/index.html" in changed:
+              head_html = subprocess.check_output(["git", "show", "HEAD:Mzuka/index.html"], text=True)
+              with open("Mzuka/index.html", encoding="utf-8") as fh:
+                  work_html = fh.read()
+              if strip_faq(head_html) != strip_faq(work_html):
+                  raise SystemExit("Mzuka/index.html changed outside FAQ markers.")
+          PY
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No FAQ changes to commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Mzuka/index.html Mzuka/faq/faq-order.json
+          git commit -m "Mzuka FAQ: weekly order"
+          git push origin HEAD:staging
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Promote FAQ-only diff from staging to main
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git fetch origin main staging
+          only_faq=$(python3 - <<'PY'
+          import re, subprocess
+
+          ALLOWED = {"Mzuka/index.html", "Mzuka/faq/faq-order.json"}
+          diff_files = [
+              f.strip()
+              for f in subprocess.check_output(["git", "diff", "--name-only", "origin/main", "origin/staging"], text=True).splitlines()
+              if f.strip()
+          ]
+          if not diff_files:
+              print("none")
+              raise SystemExit(0)
+          if set(diff_files) - ALLOWED:
+              print("other")
+              raise SystemExit(0)
+
+          def strip_faq(text: str) -> str:
+              text = re.sub(r"(?s)<!-- faq-ld:start -->.*?<!-- faq-ld:end -->", "<!-- faq-ld:start --><!-- faq-ld:end -->", text)
+              return re.sub(r"(?s)<!-- faq:start -->.*?<!-- faq:end -->", "<!-- faq:start --><!-- faq:end -->", text)
+
+          if "Mzuka/index.html" in diff_files:
+              main_html = subprocess.check_output(["git", "show", "origin/main:Mzuka/index.html"], text=True)
+              staging_html = subprocess.check_output(["git", "show", "origin/staging:Mzuka/index.html"], text=True)
+              if strip_faq(main_html) != strip_faq(staging_html):
+                  print("other")
+                  raise SystemExit(0)
+          print("faq-only")
+          PY
+          )
+
+          if [ "$only_faq" = "none" ]; then
+            echo "No difference between staging and main." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [ "$only_faq" != "faq-only" ]; then
+            echo "Staging holds other unpublished changes; FAQ reorder committed to staging and waits for Put live." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          pr_num=$(gh pr list --repo "$REPO" --base main --head staging --state open --json number --jq '.[0].number')
+          if [ -z "$pr_num" ]; then
+            pr_url=$(gh pr create --repo "$REPO" --base main --head staging --title "Mzuka FAQ: weekly order" --body "Weekly FAQ order update.")
+            pr_num="${pr_url##*/}"
+          fi
+          gh api --method PUT "repos/$REPO/pulls/$pr_num/merge" -f merge_method=merge
+          echo "Merged PR #$pr_num (staging -> main) with weekly FAQ order." >> "$GITHUB_STEP_SUMMARY"
