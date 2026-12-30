@@ -1,0 +1,106 @@
+[
+  {
+    "id": "ads-cost",
+    "q": "how much does facebook and instagram advertising cost in kenya?",
+    "a": "most of our clients start between KES 30,000 and 100,000 a month in ad spend, plus our fee. we set the budget from what a lead is worth to you, then show you the cost per lead every week.",
+    "phrases": [
+      "facebook ads cost kenya",
+      "instagram ads price kenya",
+      "meta ads cost kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "ads-time",
+    "q": "how long before ads bring in leads?",
+    "a": "first leads usually come in the first week. it takes four to six weeks of testing before the cost per lead settles.",
+    "phrases": [
+      "how long facebook ads results",
+      "facebook ads not working"
+    ],
+    "approved": false
+  },
+  {
+    "id": "website-build",
+    "q": "do you build the website as well?",
+    "a": "yes. we build fast landing pages and full sites, connected to your CRM so every lead is tracked from the first click.",
+    "phrases": [
+      "website design kenya",
+      "website cost kenya",
+      "landing page design kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "what-is-crm",
+    "q": "what is a CRM and do i need one?",
+    "a": "a CRM keeps every lead, call and follow-up in one place, so no enquiry gets lost on whatsapp. if you get more than 20 leads a month, yes.",
+    "phrases": [
+      "crm kenya",
+      "what is crm",
+      "crm for small business"
+    ],
+    "approved": false
+  },
+  {
+    "id": "google-ads",
+    "q": "can you run google ads too?",
+    "a": "yes, search and youtube. we pick the channel your buyers actually use.",
+    "phrases": [
+      "google ads kenya",
+      "google ads cost kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "discovery-call",
+    "q": "what happens on the discovery call?",
+    "a": "30 minutes: we look at your current marketing, give you a quick audit and tell you honestly whether we can help.",
+    "phrases": [
+      "marketing audit",
+      "free marketing consultation kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "outside-nairobi",
+    "q": "do you work with businesses outside nairobi?",
+    "a": "yes, across kenya and east africa. everything runs online, with visits when needed.",
+    "phrases": [
+      "digital marketing agency mombasa",
+      "digital marketing agency kisumu",
+      "marketing agency kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "ads-reporting",
+    "q": "how do i know my ads are working?",
+    "a": "you get a weekly report with spend, leads, cost per lead and booked sales, so you see what each shilling did.",
+    "phrases": [
+      "facebook ads report",
+      "cost per lead"
+    ],
+    "approved": false
+  },
+  {
+    "id": "whatsapp-business",
+    "q": "can you help with whatsapp business?",
+    "a": "yes. we connect whatsapp to your ads and CRM so replies are fast and every chat is tracked.",
+    "phrases": [
+      "whatsapp business kenya",
+      "whatsapp marketing kenya"
+    ],
+    "approved": false
+  },
+  {
+    "id": "team-training",
+    "q": "do you offer training for my team?",
+    "a": "yes, workshops on meta ads for in-house teams and on running sales with a CRM.",
+    "phrases": [
+      "facebook ads training kenya",
+      "digital marketing course nairobi"
+    ],
+    "approved": false
+  }
+]
