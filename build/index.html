@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>build your website · mzuka™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/build/build.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="/Mzuka/">mzuka<span class="tm">™</span></a>
+    <span class="topbar-tag">website configurator</span>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="glow glow-amber" aria-hidden="true"></div>
+  <div class="glow glow-teal" aria-hidden="true"></div>
+
+  <div class="layout" id="configurator" hidden>
+    <div class="steps-col">
+      <div class="intro">
+        <h1>build your <b>website</b>.</h1>
+        <p>pick what your business needs, option by option. see the price, timeline, and a live sketch as you go.</p>
+      </div>
+
+      <section class="step" aria-labelledby="h-type">
+        <div class="step-head">
+          <span class="step-num">01</span>
+          <h2 id="h-type">pick the type</h2>
+        </div>
+        <div class="cards" id="step-type" role="radiogroup" aria-labelledby="h-type"></div>
+      </section>
+
+      <section class="step" aria-labelledby="h-pages">
+        <div class="step-head">
+          <span class="step-num">02</span>
+          <h2 id="h-pages">pick extra pages</h2>
+        </div>
+        <p class="step-note">home and contact are always included.</p>
+        <div class="chips-wrap" id="step-pages"></div>
+      </section>
+
+      <section class="step" aria-labelledby="h-features">
+        <div class="step-head">
+          <span class="step-num">03</span>
+          <h2 id="h-features">pick features</h2>
+        </div>
+        <div class="cards cards-2" id="step-features"></div>
+      </section>
+
+      <section class="step" aria-labelledby="h-look">
+        <div class="step-head">
+          <span class="step-num">04</span>
+          <h2 id="h-look">pick the look</h2>
+        </div>
+        <div class="looks" id="step-look" role="radiogroup" aria-labelledby="h-look"></div>
+      </section>
+
+      <section class="step" aria-labelledby="h-monthly">
+        <div class="step-head">
+          <span class="step-num">05</span>
+          <h2 id="h-monthly">monthly extras</h2>
+        </div>
+        <div class="cards" id="step-monthly"></div>
+      </section>
+    </div>
+
+    <aside class="summary-col" id="summary-panel" aria-label="build summary and live preview">
+      <div class="summary-sheet-head">
+        <span class="summary-sheet-title">your build</span>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="close summary">close</button>
+      </div>
+
+      <div class="preview-box">
+        <div class="phone" id="phone-preview" data-look="style_1" aria-label="live website preview">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-screen" id="phone-screen"></div>
+        </div>
+      </div>
+
+      <div class="totals-card" aria-live="polite" id="totals-region">
+        <div class="totals-top">
+          <span class="totals-kicker">06 · total</span>
+          <span class="draft-tag" id="draft-tag" hidden>draft prices</span>
+        </div>
+
+        <p class="totals-empty" id="totals-empty">pick a type to start</p>
+
+        <div class="totals-body" id="totals-body" hidden>
+          <div class="total-row total-main">
+            <span>one-off</span>
+            <strong id="total-oneoff"></strong>
+          </div>
+          <div class="total-row">
+            <span>monthly</span>
+            <strong id="total-monthly"></strong>
+          </div>
+          <div class="total-row">
+            <span>delivery</span>
+            <span class="delivery-val">
+              <strong id="total-days"></strong>
+              <small id="total-date"></small>
+            </span>
+          </div>
+
+          <p class="vat-note" id="vat-note"></p>
+          <p class="terms-note" id="terms-note"></p>
+
+          <button type="button" class="btn cta-btn" id="book-btn">book a call with this build</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="load-error" id="load-error" role="alert" hidden>
+    <p>prices could not load, please refresh</p>
+  </div>
+</main>
+
+<div class="mobile-bar" id="mobile-bar" hidden>
+  <button type="button" class="mobile-bar-btn" id="mobile-bar-toggle" aria-expanded="false" aria-controls="summary-panel">
+    <span class="mobile-bar-info">
+      <strong id="mobile-bar-total">pick a type to start</strong>
+      <small id="mobile-bar-days"></small>
+    </span>
+    <span class="mobile-bar-action">view build</span>
+  </button>
+</div>
+
+<script src="/build/build.js" defer></script>
+</body>
+</html>

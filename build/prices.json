@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "currency": "KES",
+  "vat_note": "prices exclude 16% VAT",
+  "status": "draft",
+  "types": [
+    {"id": "service", "label": "service business", "price": 60000, "days": 10, "includes": ["home", "contact"]},
+    {"id": "salon_clinic", "label": "salon or clinic", "price": 70000, "days": 10, "includes": ["home", "contact", "services and prices"]},
+    {"id": "restaurant", "label": "restaurant", "price": 70000, "days": 10, "includes": ["home", "contact", "menu"]},
+    {"id": "shop", "label": "online shop (up to 50 products)", "price": 120000, "days": 20, "includes": ["home", "contact", "products", "cart"]}
+  ],
+  "pages": [
+    {"id": "services", "label": "services", "price": 8000, "days": 1},
+    {"id": "gallery", "label": "gallery", "price": 8000, "days": 1},
+    {"id": "about", "label": "about", "price": 8000, "days": 1},
+    {"id": "blog", "label": "blog you can post to", "price": 15000, "days": 2}
+  ],
+  "features": [
+    {"id": "booking", "label": "online booking", "price": 20000, "days": 3},
+    {"id": "payments", "label": "m-pesa and card payments", "price": 30000, "days": 4},
+    {"id": "whatsapp", "label": "whatsapp chat button", "price": 3000, "days": 0},
+    {"id": "swahili", "label": "swahili version", "price": 25000, "days": 5},
+    {"id": "maps", "label": "google maps listing set up", "price": 8000, "days": 1},
+    {"id": "logo", "label": "logo and basic identity", "price": 45000, "days": 7}
+  ],
+  "looks": [
+    {"id": "style_1", "label": "clean", "price": 0, "days": 0},
+    {"id": "style_2", "label": "bold", "price": 0, "days": 0},
+    {"id": "style_3", "label": "warm", "price": 0, "days": 0},
+    {"id": "style_4", "label": "night", "price": 0, "days": 0},
+    {"id": "custom", "label": "custom design from scratch", "price": 40000, "days": 5}
+  ],
+  "monthly": [
+    {"id": "upkeep", "label": "upkeep: hosting, domain, security updates, 1 hour of edits", "price": 5000},
+    {"id": "crm", "label": "crm standard", "price": 22350}
+  ],
+  "terms": "50% to start, 50% at launch. your call confirms the final quote."
+}
