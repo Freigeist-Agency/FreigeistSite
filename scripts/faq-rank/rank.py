@@ -331,9 +331,7 @@ def main() -> int:
             used_fallback = True
 
     if used_fallback:
-        if not prev_ids:
-            print("No existing Mzuka/faq/faq-order.json to fall back to; leaving files unchanged.")
-            return 0
+        # no trend data yet: keep last weeks order, or the banks own order the first time
         by_id = {e["id"]: e for e in approved}
         ordered = [by_id[eid] for eid in prev_ids if eid in by_id]
         seen = {e["id"] for e in ordered}
